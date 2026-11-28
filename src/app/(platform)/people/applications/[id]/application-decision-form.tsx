@@ -36,8 +36,12 @@ export function ApplicationDecisionForm({
   departments: { id: string; name: string }[];
 }) {
   const router = useRouter();
+  const initialDepartment =
+    departments.find((department) => department.id === departmentId)?.id ??
+    departments[0]?.id ??
+    "";
   const [selectedDepartment, setSelectedDepartment] = useState(
-    departmentId ?? departments[0]?.id ?? ""
+    initialDepartment
   );
   const [role, setRole] = useState<membership_role>("member");
   const [pending, setPending] = useState<"approve" | "reject" | null>(null);
