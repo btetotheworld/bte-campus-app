@@ -170,6 +170,10 @@
     --control-padding-y-lg: 8px;
     --control-padding-y-touch: 10px;
     --control-padding-x: 12px;
+
+    /* Searchable dropdown list. About six 40px rows, then it scrolls.
+       Approved by a human in conversation, 2026-11-29. */
+    --listbox-max-height: 240px;
   }
 
   * {

@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { loadPlatformAccess } from "@/lib/auth/permissions";
 import { canAccess } from "@/lib/auth/nav-access";
 import { DepartmentTable } from "./department-table";
+import { CreateDepartmentDialog } from "./create-department-dialog";
 
 export const metadata = { title: "Departments" };
 
@@ -38,15 +39,7 @@ export default async function DepartmentsPage() {
   const createLink =
     canAccess(access, "departments", "create") &&
     canAccess(access, "departments", "update") ? (
-      <Link
-        href="/departments/new"
-        className={buttonVariants({
-          size: "touch",
-          className: "focus-visible:outline-solid",
-        })}
-      >
-        Create department
-      </Link>
+      <CreateDepartmentDialog />
     ) : undefined;
 
   return (
@@ -54,16 +47,22 @@ export default async function DepartmentsPage() {
       <PageHeader
         title="Departments"
         description="Browse the departments you can access."
-        action={rows.length ? createLink : undefined}
+        action={
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/departments/archived"
+              className={buttonVariants({
+                variant: "secondary",
+                size: "touch",
+                className: "focus-visible:outline-solid",
+              })}
+            >
+              View archived departments
+            </Link>
+            {rows.length ? createLink : null}
+          </div>
+        }
       />
-      <nav aria-label="Department history" className="mb-6">
-        <Link
-          href="/departments/archived"
-          className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
-        >
-          View archived departments
-        </Link>
-      </nav>
       {rows.length ? (
         <DepartmentTable rows={rows} />
       ) : (
