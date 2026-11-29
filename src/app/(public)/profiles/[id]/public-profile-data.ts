@@ -6,6 +6,8 @@ import { createPublicClient } from "@/lib/supabase/public";
 export type PublicProfile = {
   id: string;
   fullName: string;
+  bio: string | null;
+  socialLinks: string[];
   badges: Array<{ kind: badge_kind; awardedAt: string }>;
 };
 
@@ -21,15 +23,14 @@ export function publicBadgeLabel(kind: badge_kind): string {
 
 export async function loadPublicProfile(id: string): Promise<PublicProfile> {
   if (!personRecordIdSchema.safeParse(id).success) notFound();
-  // This client never receives viewer cookies. Issue #60 must make RLS return
-  // only an opted-in, verified team profile and its public badges.
+  // This client never receives viewer cookies, so it reads as a visitor.
+  // Migration 0009 returns only opted-in, verified team people and their
+  // badges. Visitors cannot read status or kind, so do not filter on them.
   const supabase = createPublicClient();
   const { data: person, error: personError } = await supabase
     .from("people")
-    .select("id, full_name")
+    .select("id, full_name, bio, social_links")
     .eq("id", id)
-    .eq("status", "verified")
-    .eq("kind", "team")
     .maybeSingle();
   if (personError) throw new Error("The public profile could not be loaded.");
   if (!person) notFound();
@@ -42,6 +43,8 @@ export async function loadPublicProfile(id: string): Promise<PublicProfile> {
   return {
     id: person.id,
     fullName: person.full_name,
+    bio: person.bio,
+    socialLinks: person.social_links,
     badges: (badges ?? []).map((badge) => ({
       kind: badge.badge,
       awardedAt: badge.awarded_at,
