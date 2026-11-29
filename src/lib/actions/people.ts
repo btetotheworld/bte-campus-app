@@ -117,6 +117,20 @@ export async function approveJoinApplication(
         };
       }
 
+      const { data: department, error: departmentError } = await supabase
+        .from("departments")
+        .select("archived_at")
+        .eq("id", departmentId)
+        .maybeSingle();
+
+      if (departmentError || !department || department.archived_at) {
+        return {
+          ok: false,
+          error:
+            "That department is archived or no longer exists. Choose an active department and try again.",
+        };
+      }
+
       const { error: personError } = await supabase
         .from("people")
         .update({ kind: "team" })
