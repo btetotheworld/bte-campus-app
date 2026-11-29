@@ -12,9 +12,18 @@ function nextWithPathname(request: NextRequest) {
   });
 }
 
-const PUBLIC_PREFIXES = ["/sign-in", "/forgot-password", "/auth/callback"];
+const PUBLIC_PREFIXES = [
+  "/sign-in",
+  "/forgot-password",
+  "/auth/callback",
+  // Public pages for visitors (issue #60). Their data comes from a cookie-free
+  // client, so database policies, not this list, decide what they can read.
+  "/team",
+  "/profiles",
+  "/join",
+];
 
-function isPublicPath(pathname: string): boolean {
+export function isPublicPath(pathname: string): boolean {
   const isAuthRoute = PUBLIC_PREFIXES.some((prefix) => {
     return pathname === prefix || pathname.startsWith(`${prefix}/`);
   });
