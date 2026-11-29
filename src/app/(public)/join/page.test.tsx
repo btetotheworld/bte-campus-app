@@ -6,7 +6,7 @@ vi.mock("./join-data", () => ({ loadJoinDepartment: mocks.department }));
 
 import JoinApplicationPage from "./page";
 
-const DEPARTMENT_ID = "55555555-5555-5555-5555-500000000001";
+const DEPARTMENT_ID = "3f2b8c1e-6d4a-4f7b-9c2e-1a5d8e7f9b30";
 
 function page(department?: string | string[]) {
   return JoinApplicationPage({
