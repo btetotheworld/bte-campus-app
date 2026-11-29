@@ -154,13 +154,18 @@ describe("approveJoinApplication", () => {
       ],
     });
 
-    maybeSingle.mockResolvedValue({
-      data: {
-        person_id: personId,
-        status: "submitted",
-      },
-      error: null,
-    });
+    maybeSingle
+      .mockResolvedValueOnce({
+        data: {
+          person_id: personId,
+          status: "submitted",
+        },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: { archived_at: null },
+        error: null,
+      });
 
     updateEq
       .mockResolvedValueOnce({ error: null })
@@ -196,6 +201,54 @@ describe("approveJoinApplication", () => {
       department_id: departmentId,
       role: "campus_lead",
     });
+  });
+
+  it("refuses an archived department before writing anything", async () => {
+    getSessionPerson.mockResolvedValue({ id: "actor-id" });
+    getSessionAccess.mockResolvedValue({
+      isFounder: false,
+      permissions: [{ module: "join_apps", operation: "update" }],
+    });
+    maybeSingle
+      .mockResolvedValueOnce({
+        data: { person_id: personId, status: "submitted" },
+        error: null,
+      })
+      .mockResolvedValueOnce({
+        data: { archived_at: "2026-11-01T00:00:00Z" },
+        error: null,
+      });
+
+    const result = await approveJoinApplication(validApproval);
+
+    expect(result).toEqual({
+      ok: false,
+      error:
+        "That department is archived or no longer exists. Choose an active department and try again.",
+    });
+    expect(from).toHaveBeenCalledWith("departments");
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("refuses a department that does not exist", async () => {
+    getSessionPerson.mockResolvedValue({ id: "actor-id" });
+    getSessionAccess.mockResolvedValue({
+      isFounder: false,
+      permissions: [{ module: "join_apps", operation: "update" }],
+    });
+    maybeSingle
+      .mockResolvedValueOnce({
+        data: { person_id: personId, status: "submitted" },
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: null });
+
+    const result = await approveJoinApplication(validApproval);
+
+    expect(result.ok).toBe(false);
+    expect(update).not.toHaveBeenCalled();
+    expect(insert).not.toHaveBeenCalled();
   });
 });
 
