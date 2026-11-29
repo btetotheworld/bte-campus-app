@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DefinitionList } from "@/components/bte/definition-list";
 import { EmptyState } from "@/components/bte/empty-state";
 import { PageHeader } from "@/components/bte/page-header";
@@ -21,6 +22,14 @@ export default async function PublicDepartmentPage({
         title={department.name}
         description="Verified BTE volunteers serving in this department."
         crumbs={[{ href: "/team", label: "Teams and departments" }]}
+        action={
+          <Link
+            href={`/join?department=${department.id}`}
+            className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
+          >
+            Apply to join this department
+          </Link>
+        }
       />
       <DefinitionList
         items={[
