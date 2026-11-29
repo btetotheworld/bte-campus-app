@@ -21,7 +21,15 @@ const fields = [
   { name: "phone", label: "Phone", type: "tel" },
 ] as const;
 
-export function PersonRecordForm({ person }: { person: EditablePerson }) {
+export function PersonRecordForm({
+  person,
+  onCancel,
+  onSaved,
+}: {
+  person: EditablePerson;
+  onCancel?: () => void;
+  onSaved?: () => void;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -61,6 +69,11 @@ export function PersonRecordForm({ person }: { person: EditablePerson }) {
           setError(saved.error);
           return;
         }
+        if (onSaved) {
+          router.refresh();
+          onSaved();
+          return;
+        }
         router.push(`/people/records/${person.id}`);
         router.refresh();
       } catch {
@@ -72,7 +85,13 @@ export function PersonRecordForm({ person }: { person: EditablePerson }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex max-w-lg flex-col gap-6">
+    <form
+      onSubmit={submit}
+      noValidate
+      className={
+        onCancel ? "flex flex-col gap-6" : "flex max-w-lg flex-col gap-6"
+      }
+    >
       {error ? <Alert variant="destructive">{error}</Alert> : null}
       {fields.map((field) => (
         <FormField
@@ -96,7 +115,13 @@ export function PersonRecordForm({ person }: { person: EditablePerson }) {
           />
         </FormField>
       ))}
-      <div className="flex flex-wrap gap-3">
+      <div
+        className={
+          onCancel
+            ? "flex flex-row-reverse flex-wrap justify-start gap-3"
+            : "flex flex-wrap gap-3"
+        }
+      >
         <Button
           type="submit"
           size="touch"
@@ -105,7 +130,18 @@ export function PersonRecordForm({ person }: { person: EditablePerson }) {
         >
           {pending ? "Saving person record" : "Save person record"}
         </Button>
-        {pending ? (
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="touch"
+            disabled={pending}
+            onClick={onCancel}
+            className="focus-visible:outline-solid"
+          >
+            Cancel
+          </Button>
+        ) : pending ? (
           <Button variant="ghost" size="touch" disabled>
             Cancel
           </Button>

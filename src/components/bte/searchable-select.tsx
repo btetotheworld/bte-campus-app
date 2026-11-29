@@ -58,9 +58,14 @@ export function SearchableSelect({
           setValue("");
           setOpen(true);
         }}
+        // Focus alone does not open the list, so a dialog that focuses this
+        // field on open does not cover the fields below it.
         onFocus={() => {
           setQuery(selected?.label ?? query);
-          setOpen(true);
+        }}
+        onClick={() => setOpen(true)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") setOpen(true);
         }}
         onBlur={() => {
           window.setTimeout(() => setOpen(false), 150);
@@ -70,7 +75,7 @@ export function SearchableSelect({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1 max-h-24 w-full overflow-y-auto rounded border border-border bg-bg shadow-floating"
+          className="absolute z-50 mt-1 max-h-(--listbox-max-height) w-full overflow-y-auto rounded border border-border bg-bg shadow-floating"
         >
           {filtered.length === 0 ? (
             <li className="px-3 py-2 text-sm text-ink-muted">{emptyMessage}</li>
