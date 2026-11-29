@@ -1,7 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import type { Database, membership_role } from "@/lib/db/types";
-import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
+import { createPublicClient } from "@/lib/supabase/public";
 import { personRecordIdSchema } from "@/lib/schemas/edit-person-record";
 
 type Department = Pick<
@@ -33,12 +33,6 @@ export function publicRoleLabel(role: membership_role): string {
   return roleLabels[role];
 }
 
-function publicClient() {
-  return createClient<Database>(supabaseUrl(), supabaseAnonKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-}
-
 export function assemblePublicDepartments(
   departments: Department[],
   memberships: Membership[],
@@ -58,9 +52,11 @@ export function assemblePublicDepartments(
 }
 
 export async function loadPublicDepartments(): Promise<PublicDepartment[]> {
+  // Read at request time so the directory is never frozen at build time.
+  await connection();
   // This client deliberately has no viewer cookies. Issue #60 must make RLS
   // return only published departments and opted-in, verified team people.
-  const supabase = publicClient();
+  const supabase = createPublicClient();
   const { data: departments, error: departmentsError } = await supabase
     .from("departments")
     .select("id, name, kind")
