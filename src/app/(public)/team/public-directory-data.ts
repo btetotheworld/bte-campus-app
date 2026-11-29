@@ -54,13 +54,14 @@ export function assemblePublicDepartments(
 export async function loadPublicDepartments(): Promise<PublicDepartment[]> {
   // Read at request time so the directory is never frozen at build time.
   await connection();
-  // This client deliberately has no viewer cookies. Issue #60 must make RLS
-  // return only published departments and opted-in, verified team people.
+  // This client has no viewer cookies, so it always reads as a visitor.
+  // Migration 0009 limits visitors to published, unarchived departments,
+  // current memberships, and opted-in verified team people. Visitors cannot
+  // read archived_at, ended_at, status or kind, so do not filter on them here.
   const supabase = createPublicClient();
   const { data: departments, error: departmentsError } = await supabase
     .from("departments")
     .select("id, name, kind")
-    .is("archived_at", null)
     .order("name")
     .order("id");
   if (departmentsError) {
@@ -72,8 +73,7 @@ export async function loadPublicDepartments(): Promise<PublicDepartment[]> {
   const { data: memberships, error: membershipsError } = await supabase
     .from("memberships")
     .select("person_id, department_id, role")
-    .in("department_id", departmentIds)
-    .is("ended_at", null);
+    .in("department_id", departmentIds);
   if (membershipsError) {
     throw new Error("The public team directory could not be loaded.");
   }
@@ -81,12 +81,7 @@ export async function loadPublicDepartments(): Promise<PublicDepartment[]> {
     ...new Set((memberships ?? []).map((membership) => membership.person_id)),
   ];
   const { data: people, error: peopleError } = personIds.length
-    ? await supabase
-        .from("people")
-        .select("id, full_name")
-        .in("id", personIds)
-        .eq("status", "verified")
-        .eq("kind", "team")
+    ? await supabase.from("people").select("id, full_name").in("id", personIds)
     : { data: [], error: null };
   if (peopleError) {
     throw new Error("The public team directory could not be loaded.");
