@@ -4,8 +4,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FormField } from "@/components/bte/form-field";
+import { DepartmentLockedField } from "./department-locked-field";
+import type { JoinDepartment } from "./join-data";
 
-export function JoinApplicationFields() {
+export function JoinApplicationFields({
+  department = null,
+}: {
+  department?: JoinDepartment | null;
+}) {
   return (
     <div className="flex max-w-prose flex-col gap-6">
       <Alert>
@@ -16,12 +22,7 @@ export function JoinApplicationFields() {
         </AlertDescription>
       </Alert>
       <FormField id="full-name" label="Full name">
-        <Input
-          id="full-name"
-          name="fullName"
-          autoComplete="name"
-          disabled
-        />
+        <Input id="full-name" name="fullName" autoComplete="name" disabled />
       </FormField>
       <FormField id="email" label="Email address">
         <Input
@@ -32,6 +33,12 @@ export function JoinApplicationFields() {
           disabled
         />
       </FormField>
+      {department ? (
+        <DepartmentLockedField
+          departmentId={department.id}
+          departmentName={department.name}
+        />
+      ) : null}
       <div className="flex items-start gap-3">
         <Checkbox id="minimum-age" disabled />
         <Label htmlFor="minimum-age" className="text-sm font-normal">
