@@ -5,7 +5,7 @@ import { DataTable } from "@/components/bte/data-table";
 import { getSessionPerson } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { platform_role } from "@/lib/db/types";
-import { GrantRoleForm } from "@/app/(platform)/people/roles/grant-role-form";
+import { GrantRoleDialog } from "@/app/(platform)/people/roles/grant-role-dialog";
 import { RevokeRoleButton } from "@/app/(platform)/people/roles/revoke-role-button";
 
 export const metadata: Metadata = { title: "Platform roles" };
@@ -92,12 +92,8 @@ export default async function PlatformRolesPage() {
         title="Platform roles"
         description="Grant a role to an existing person. Nobody gets an account from a grant."
         crumbs={[{ href: "/people", label: "People" }]}
+        action={<GrantRoleDialog people={grantablePeople} />}
       />
-
-      <section className="mb-12">
-        <h2 className="mb-6 text-h2">Grant a role</h2>
-        <GrantRoleForm people={grantablePeople} />
-      </section>
 
       <section>
         <h2 className="mb-6 text-h2">Current grants</h2>

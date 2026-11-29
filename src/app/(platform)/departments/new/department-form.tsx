@@ -17,7 +17,7 @@ import {
 import { createDepartmentSchema } from "@/lib/schemas/departments";
 import { createDepartment } from "@/lib/actions/departments";
 
-export function DepartmentForm() {
+export function DepartmentForm({ onCancel }: { onCancel?: () => void } = {}) {
   const router = useRouter();
   const nameRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState("team");
@@ -64,7 +64,9 @@ export function DepartmentForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="flex max-w-prose flex-col gap-6"
+      className={
+        onCancel ? "flex flex-col gap-6" : "flex max-w-prose flex-col gap-6"
+      }
     >
       {error ? (
         <Alert variant="destructive">
@@ -98,7 +100,13 @@ export function DepartmentForm() {
           </SelectContent>
         </Select>
       </FormField>
-      <div className="flex items-center gap-4">
+      <div
+        className={
+          onCancel
+            ? "flex flex-row-reverse flex-wrap items-center justify-start gap-3"
+            : "flex items-center gap-4"
+        }
+      >
         <Button
           type="submit"
           loading={pending}
@@ -107,9 +115,22 @@ export function DepartmentForm() {
         >
           Create department
         </Button>
-        <Link href="/departments" className="text-sm text-navy underline">
-          Cancel
-        </Link>
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="touch"
+            disabled={pending}
+            onClick={onCancel}
+            className="focus-visible:outline-solid"
+          >
+            Cancel
+          </Button>
+        ) : (
+          <Link href="/departments" className="text-sm text-navy underline">
+            Cancel
+          </Link>
+        )}
       </div>
     </form>
   );

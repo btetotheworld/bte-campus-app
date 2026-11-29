@@ -24,8 +24,8 @@ export default async function PlatformLayout({
   const items = visibleNavItems(await getSessionAccess(person.id));
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-8 border-b border-border bg-surface px-4 py-6 md:w-1/5 md:border-r md:border-b-0 md:py-8">
+    <div className="flex min-h-screen flex-col md:h-screen md:flex-row md:overflow-hidden">
+      <aside className="flex shrink-0 flex-col gap-8 border-b border-border bg-surface px-4 py-6 md:w-1/5 md:overflow-y-auto md:border-r md:border-b-0 md:py-8">
         <Link href="/" className="inline-flex">
           <BteLogo variant="navy" />
         </Link>
@@ -42,11 +42,12 @@ export default async function PlatformLayout({
           </Link>
         </div>
       </aside>
-      <div className="flex-1 overflow-hidden">
+      {/* Desktop: the sidebar stays put and only this pane scrolls. */}
+      <main className="flex-1 overflow-x-hidden md:overflow-y-auto">
         <div className="mx-auto max-w-content px-4 py-8 md:px-6 lg:px-8">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   );
 }
