@@ -1,8 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
-import type { Database, badge_kind } from "@/lib/db/types";
+import type { badge_kind } from "@/lib/db/types";
 import { personRecordIdSchema } from "@/lib/schemas/edit-person-record";
-import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export type PublicProfile = {
   id: string;
@@ -24,9 +23,7 @@ export async function loadPublicProfile(id: string): Promise<PublicProfile> {
   if (!personRecordIdSchema.safeParse(id).success) notFound();
   // This client never receives viewer cookies. Issue #60 must make RLS return
   // only an opted-in, verified team profile and its public badges.
-  const supabase = createClient<Database>(supabaseUrl(), supabaseAnonKey(), {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const supabase = createPublicClient();
   const { data: person, error: personError } = await supabase
     .from("people")
     .select("id, full_name")
