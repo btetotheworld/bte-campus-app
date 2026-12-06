@@ -22,9 +22,10 @@ describe("DepartmentsPage", () => {
       error: null,
     });
     render(await DepartmentsPage());
+    // Creating opens in a modal from a button, not a separate page.
     expect(
-      screen.getByRole("link", { name: "Create department" })
-    ).toHaveAttribute("href", "/departments/new");
+      screen.getByRole("button", { name: "Create department" })
+    ).toBeVisible();
     expect(
       screen.getByRole("link", { name: "Example department" })
     ).toHaveAttribute("href", "/departments/example-id");
@@ -41,7 +42,7 @@ describe("DepartmentsPage", () => {
       screen.getByText("There are no active departments you can access.")
     ).toBeVisible();
     expect(
-      screen.queryByRole("link", { name: "Create department" })
+      screen.queryByRole("button", { name: "Create department" })
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
@@ -62,7 +63,7 @@ describe("DepartmentsPage", () => {
     ).toBeVisible();
     expect(mocks.rows).not.toHaveBeenCalled();
     expect(
-      screen.queryByRole("link", { name: "Create department" })
+      screen.queryByRole("button", { name: "Create department" })
     ).not.toBeInTheDocument();
   });
 });

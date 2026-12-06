@@ -43,7 +43,7 @@ describe("PersonRecordPage", () => {
       screen.queryByRole("button", { name: "Verify person" })
     ).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Edit person record" })
+      screen.queryByRole("button", { name: "Edit person record" })
     ).not.toBeInTheDocument();
     expect(screen.getByText(/13:00 WAT/)).toBeVisible();
     expect(screen.getByText(/Pending hides the public profile/)).toBeVisible();
@@ -58,7 +58,7 @@ describe("PersonRecordPage", () => {
     render(await PersonRecordPage({ params }));
     expect(screen.getByRole("button", { name: "Verify person" })).toBeVisible();
     expect(
-      screen.queryByRole("link", { name: "Edit person record" })
+      screen.queryByRole("button", { name: "Edit person record" })
     ).not.toBeInTheDocument();
   });
   it("shows editing only to authorized editors with contact access", async () => {
@@ -70,9 +70,10 @@ describe("PersonRecordPage", () => {
       contact: { email: "example@example.org", phone: null },
     });
     render(await PersonRecordPage({ params }));
+    // Editing opens in a modal from a button, not a separate page.
     expect(
-      screen.getByRole("link", { name: "Edit person record" })
-    ).toHaveAttribute("href", "/people/records/person-id/edit");
+      screen.getByRole("button", { name: "Edit person record" })
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Verify person" })
     ).not.toBeInTheDocument();

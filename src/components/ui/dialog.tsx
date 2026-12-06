@@ -40,7 +40,7 @@ function DialogOverlay({
       data-slot="dialog-overlay"
       // Overlay pins to the viewport. The spacing scale has no 0 step, so inset-0 is not a class.
       style={{ inset: 0 }}
-      className={cn("fixed z-50 bg-ink/50", className)}
+      className={cn("fixed z-50 bg-ink/50 backdrop-blur-sm", className)}
       {...props}
     />
   );
