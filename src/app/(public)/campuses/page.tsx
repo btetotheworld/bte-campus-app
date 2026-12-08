@@ -1,5 +1,6 @@
 import { DataTable } from "@/components/bte/data-table";
 import { EmptyState } from "@/components/bte/empty-state";
+import { Doodle } from "@/components/bte/doodle";
 import { PageHeader } from "@/components/bte/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ export default async function CampusFinderPage({
         title="Find your campus"
         description="These campuses have an active BTE Campus chapter."
         crumbs={[{ href: "/", label: "BTE Campus" }]}
+        action={<Doodle name="pin" className="hidden size-16 md:block" />}
       />
 
       <form
