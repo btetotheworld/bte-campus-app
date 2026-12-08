@@ -67,14 +67,14 @@ TODO: the word "pre-launch" does not appear in `docs/JOURNEYS.md` section 5. The
 
 ## Quick start
 
-Prerequisites, checked by `scripts/setup.mjs`: Node 20 or later, Docker installed and running, the Supabase CLI (a project devDependency), and `psql`.
+Prerequisites, checked by `scripts/setup.mjs`: Node 22 or later, Docker installed and running, the Supabase CLI (a project devDependency), and `psql`.
 
 ```bash
-pnpm setup
+pnpm run setup
 pnpm dev
 ```
 
-`pnpm setup` is not a postinstall hook. It is not something `pnpm install` should run silently. In order, `scripts/setup.mjs` does this:
+`pnpm run setup` is not a postinstall hook. It is not something `pnpm install` should run silently. In order, `scripts/setup.mjs` does this:
 
 1. Checks Node, Docker, the Supabase CLI, and `psql`.
 2. Refuses to continue if the repo is linked to a remote Supabase project.
@@ -96,7 +96,7 @@ Do not commit `.env` or `.env.local`.
 
 ### Local sign-in
 
-`pnpm setup` creates these synthetic logins if they do not already exist. `pnpm db:seed-auth` creates any that are missing without resetting the database. Every seed person uses the same password: `local-dev-password`. That password is for the local Docker stack only. Source: `scripts/local-test-users.mjs`.
+`pnpm run setup` creates these synthetic logins if they do not already exist. `pnpm db:seed-auth` creates any that are missing without resetting the database. Every seed person uses the same password: `local-dev-password`. That password is for the local Docker stack only. Source: `scripts/local-test-users.mjs`.
 
 | Person        | Role                  | Email                          |
 | ------------- | --------------------- | ------------------------------ |
@@ -192,7 +192,7 @@ Useful scripts from `package.json`:
 
 | Script              | What it does                                      |
 | ------------------- | ------------------------------------------------- |
-| `pnpm setup`        | Local environment, as above                       |
+| `pnpm run setup`    | Local environment, as above                       |
 | `pnpm dev`          | Next.js dev server                                |
 | `pnpm typecheck`    | `next typegen` and `tsc --noEmit`                 |
 | `pnpm lint`         | ESLint, fail on warnings                          |

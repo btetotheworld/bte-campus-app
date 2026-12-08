@@ -18,7 +18,7 @@ try {
   });
 } catch {
   console.error(
-    "Could not read local Supabase status. Start the stack with `pnpm setup` or `pnpm exec supabase --workdir db start`."
+    "Could not read local Supabase status. Start the stack with `pnpm run setup` or `pnpm exec supabase --workdir db start`."
   );
   process.exit(1);
 }

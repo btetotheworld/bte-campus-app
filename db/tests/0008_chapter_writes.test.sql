@@ -6,6 +6,10 @@
 
 \set ON_ERROR_STOP 1
 
+-- One transaction, rolled back at the end: the claims set by as_person are
+-- transaction-local, and nothing this test writes is kept.
+begin;
+
 create or replace function pg_temp.as_person(uid uuid)
 returns void
 language plpgsql
@@ -172,5 +176,7 @@ exception when insufficient_privilege then
 end;
 $$;
 reset role;
+
+rollback;
 
 \echo '--- ALL 0008 TESTS PASSED'

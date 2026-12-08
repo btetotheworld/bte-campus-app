@@ -3,6 +3,9 @@
 
 \set ON_ERROR_STOP 1
 
+-- One transaction, rolled back at the end, so the seed is left as it was.
+begin;
+
 create or replace function pg_temp.as_person(uid uuid)
 returns void
 language plpgsql
@@ -30,6 +33,11 @@ begin
   end if;
 end;
 $$;
+
+-- The seed already gives Fatima a live join application. Clear it so this
+-- test controls her starting state. The rollback at the end restores it.
+delete from join_applications
+where person_id = '11111111-1111-1111-1111-100000000011';
 
 -- Fatima (seeded applicant, pending) has one submitted application up front.
 insert into join_applications (id, person_id, department_id, status, submitted_at)
@@ -233,5 +241,7 @@ begin
   end if;
 end;
 $$;
+
+rollback;
 
 \echo '--- 0005 join application tests finished'

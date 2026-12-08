@@ -1,5 +1,5 @@
 /**
- * Synthetic local logins. Created by `pnpm setup` and `pnpm db:reset`
+ * Synthetic local logins. Created by `pnpm run setup` and `pnpm db:reset`
  * if they are missing. Never use these remotely.
  */
 export const LOCAL_DEV_PASSWORD = "local-dev-password";

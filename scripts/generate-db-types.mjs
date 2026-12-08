@@ -62,6 +62,7 @@ const PG_TO_TS = {
   inet: "string",
   cidr: "string",
   macaddr: "string",
+  interval: "string",
 };
 
 function pgScalarToTs(udtName) {
@@ -138,6 +139,50 @@ async function main() {
       pkByTable.get(row.table_name).add(row.column_name);
     }
 
+    // Functions callable through supabase.rpc(). Trigger functions cannot be
+    // called that way, so they are left out, as the Supabase CLI does.
+    const functionsRes = await client.query(`
+      select p.proname as name,
+             p.proretset as returns_set,
+             rt.typname as return_type,
+             p.pronargdefaults as n_defaults,
+             coalesce(p.proargnames, '{}'::text[]) as arg_names,
+             coalesce(
+               (select array_agg(t.typname::text order by a.ord)
+                  from unnest(p.proargtypes) with ordinality as a(oid, ord)
+                  join pg_type t on t.oid = a.oid),
+               '{}'::text[]
+             ) as arg_types
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+      join pg_type rt on rt.oid = p.prorettype
+      where n.nspname = 'public'
+        and p.prokind = 'f'
+        and rt.typname <> 'trigger'
+      order by p.proname, p.oid;
+    `);
+    const functions = new Map();
+    for (const row of functionsRes.rows) {
+      if (functions.has(row.name)) {
+        console.warn(
+          `Skipping overload of ${row.name}. Overloaded functions are not typed yet.`
+        );
+        continue;
+      }
+      const firstOptional = row.arg_types.length - row.n_defaults;
+      const args = row.arg_types.map((udt, i) => ({
+        name: row.arg_names[i] || `arg${i + 1}`,
+        type: tsTypeForColumn({ udt_name: udt }, enumNames),
+        optional: i >= firstOptional,
+      }));
+      let returns =
+        row.return_type === "void"
+          ? "undefined"
+          : tsTypeForColumn({ udt_name: row.return_type }, enumNames);
+      if (row.returns_set) returns = `${returns}[]`;
+      functions.set(row.name, { args, returns });
+    }
+
     const lines = [];
     lines.push("// AUTO-GENERATED. Do not hand-edit.");
     lines.push(
@@ -200,7 +245,25 @@ async function main() {
 
     lines.push("    }");
     lines.push("    Views: Record<string, never>");
-    lines.push("    Functions: Record<string, never>");
+    if (functions.size === 0) {
+      lines.push("    Functions: Record<string, never>");
+    } else {
+      lines.push("    Functions: {");
+      for (const [name, fn] of functions) {
+        lines.push(`      ${name}: {`);
+        if (fn.args.length === 0) {
+          lines.push("        Args: Record<string, never>");
+        } else {
+          const args = fn.args
+            .map((a) => `${a.name}${a.optional ? "?" : ""}: ${a.type}`)
+            .join("; ");
+          lines.push(`        Args: { ${args} }`);
+        }
+        lines.push(`        Returns: ${fn.returns}`);
+        lines.push("      }");
+      }
+      lines.push("    }");
+    }
     lines.push("    Enums: {");
     for (const [name, values] of enums) {
       lines.push(

@@ -116,7 +116,7 @@ try {
 } catch {
   console.error(
     `${YELLOW}Note${OFF}  Could not read \`supabase status\` for workdir db/.\n` +
-      `${DIM}      Local stack may not be running. Run \`pnpm setup\` first if this is a fresh checkout.${OFF}`
+      `${DIM}      Local stack may not be running. Run \`pnpm run setup\` first if this is a fresh checkout.${OFF}`
   );
 }
 
