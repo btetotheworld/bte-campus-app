@@ -1,5 +1,5 @@
 // AUTO-GENERATED. Do not hand-edit.
-// Generated 2026-12-08T23:24:23.694Z by scripts/generate-db-types.mjs
+// Generated 2026-12-08T23:29:59.199Z by scripts/generate-db-types.mjs
 // Regenerate with: pnpm run db:types
 
 export type Json =
@@ -1292,6 +1292,10 @@ export type Database = {
       };
       has_platform_role: {
         Args: { r: platform_role };
+        Returns: boolean;
+      };
+      has_public_chapter: {
+        Args: { p_institution_id: string };
         Returns: boolean;
       };
       has_scoped: {

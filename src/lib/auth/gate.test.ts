@@ -1,9 +1,27 @@
 import { describe, expect, it } from "vitest";
 
-import { isPublicPath } from "@/lib/auth/gate";
+import { isPublicPath, shouldLeaveSignIn } from "@/lib/auth/gate";
+
+describe("shouldLeaveSignIn", () => {
+  it("sends a signed-in visitor on to the app", () => {
+    expect(shouldLeaveSignIn(new URLSearchParams("next=%2F"))).toBe(true);
+  });
+
+  it.each(["unlinked", "inactive", "sign-out-failed"])(
+    "keeps a signed-in visitor on sign-in when the reason is %s",
+    (reason) => {
+      // Leaving would loop: the platform layout sends them straight back
+      expect(
+        shouldLeaveSignIn(new URLSearchParams(`next=%2F&reason=${reason}`))
+      ).toBe(false);
+    }
+  );
+});
 
 describe("isPublicPath", () => {
   it.each([
+    "/",
+    "/campuses",
     "/sign-in",
     "/auth/callback",
     "/auth/start",
@@ -20,7 +38,8 @@ describe("isPublicPath", () => {
   });
 
   it.each([
-    "/",
+    "/dashboard",
+    "/campuses-admin",
     "/people",
     "/people/11111111-1111-1111-1111-100000000001",
     "/people/applications",

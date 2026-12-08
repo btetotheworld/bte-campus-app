@@ -7,15 +7,23 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
     <div className="min-h-screen bg-bg">
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-content items-center justify-between gap-6 p-4 md:px-6 lg:px-8">
-          <Link href="/team" className="inline-flex focus-visible:outline-solid">
+          <Link href="/" className="inline-flex focus-visible:outline-solid">
             <BteLogo variant="navy" />
           </Link>
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
-          >
-            Sign in
-          </Link>
+          <nav aria-label="Public" className="flex items-center gap-6">
+            <Link
+              href="/campuses"
+              className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
+            >
+              Find your campus
+            </Link>
+            <Link
+              href="/sign-in"
+              className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
+            >
+              Sign in
+            </Link>
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-content px-4 py-8 md:px-6 lg:px-8">

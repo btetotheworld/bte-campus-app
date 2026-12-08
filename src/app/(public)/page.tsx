@@ -1,0 +1,104 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: "BTE Campus",
+  description:
+    "Student chapters on Nigerian campuses, hosted by partner fellowships.",
+};
+
+// Every claim here is sourced. Chapters, hosts and the path from student to
+// builder: the BTE website's approved Campus copy. Four meeting dates in week
+// one: journey C20. Build logs: C25. Who runs a chapter: docs/JOURNEYS.md
+// section 2. Do not add a promise the platform does not keep (AGENTS.md 6).
+const HOW_IT_WORKS = [
+  {
+    title: "Hosted by a fellowship",
+    body: "Each chapter is hosted by a partner fellowship on its campus.",
+  },
+  {
+    title: "Four meetings a term",
+    body: "The chapter lead publishes all four meeting dates in the first week of term, so members can plan around them.",
+  },
+  {
+    title: "Build logs",
+    body: "Members post build logs: what they shipped, what they learned, or where they are stuck.",
+  },
+] as const;
+
+export default function PublicHomePage() {
+  return (
+    <>
+      <section className="mb-12 grid grid-cols-1 items-center gap-8 lg:grid-cols-2">
+        <div className="flex flex-col items-start gap-6">
+          <p className="meta-label text-ink-muted">Believers Tech Expo</p>
+          <h1 className="text-display font-semibold text-navy">BTE Campus</h1>
+          <p className="max-w-prose text-body-lg text-ink">
+            Student chapters on Nigerian campuses, hosted by partner
+            fellowships. A path from student to builder.
+          </p>
+          <Link
+            href="/campuses"
+            className={cn(
+              buttonVariants({ size: "touch" }),
+              "focus-visible:outline-solid"
+            )}
+          >
+            Find your campus
+          </Link>
+        </div>
+        <Image
+          src="/images/campus/main-hall.jpg"
+          width={1800}
+          height={1200}
+          alt="Students and guests seated in the main hall at BTE Lagos 2026, facing the stage"
+          priority
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="h-auto w-full rounded"
+        />
+      </section>
+
+      <section aria-labelledby="how-it-works" className="mb-12">
+        <h2 id="how-it-works" className="mb-6 text-h2 text-ink">
+          How a chapter works
+        </h2>
+        <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {HOW_IT_WORKS.map((item) => (
+            <li key={item.title} className="flex flex-col gap-2">
+              <h3 className="text-h3 font-semibold text-ink">{item.title}</h3>
+              <p className="text-body text-ink-secondary">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="who-runs" className="mb-12 max-w-prose">
+        <h2 id="who-runs" className="mb-4 text-h2 text-ink">
+          Who runs a chapter
+        </h2>
+        <p className="text-body text-ink-secondary">
+          Two students run each chapter together: a campus lead and an assistant
+          lead. BTE&apos;s program coordinator supports every chapter.
+        </p>
+      </section>
+
+      <section aria-labelledby="your-campus" className="max-w-prose">
+        <h2 id="your-campus" className="mb-4 text-h2 text-ink">
+          Is there a chapter at your campus?
+        </h2>
+        <p className="text-body text-ink-secondary">
+          <Link
+            href="/campuses"
+            className="text-navy underline focus-visible:outline-solid"
+          >
+            See which campuses have an active chapter
+          </Link>
+          .
+        </p>
+      </section>
+    </>
+  );
+}

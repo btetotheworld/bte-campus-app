@@ -19,7 +19,7 @@ export type NavItem = {
 // section 5 and docs/ARCHITECTURE.md section 2. Home has no module: every
 // signed-in person may open the shell.
 export const PLATFORM_NAV: readonly NavItem[] = [
-  { href: "/", label: "Home" },
+  { href: "/dashboard", label: "Home" },
   { href: "/people", label: "People", module: "people", operation: "read" },
   {
     href: "/departments",
@@ -91,7 +91,6 @@ export function visibleNavItems(access: SessionAccess): NavItem[] {
 
 export function canOpenPath(pathname: string, access: SessionAccess): boolean {
   const item = PLATFORM_NAV.find((entry) => {
-    if (entry.href === "/") return pathname === "/";
     return pathname === entry.href || pathname.startsWith(`${entry.href}/`);
   });
   if (!item) return true;

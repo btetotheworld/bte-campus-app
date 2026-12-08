@@ -226,6 +226,11 @@ for (const [file, script, label] of [
   ["0007_verify_person_admin", "db:test:verify-person-admin", "Admin verify"],
   ["0008_chapter_writes", "db:test:chapter-writes", "Chapter write"],
   ["0009_public_foundation", "db:test:public-foundation", "Public profile"],
+  [
+    "0010_public_campus_chapters",
+    "db:test:public-chapters",
+    "Public campus finder",
+  ],
 ]) {
   if (!existsSync(`db/tests/${file}.test.sql`)) continue;
   const result = run(`pnpm run ${script}`, { quiet: true });
