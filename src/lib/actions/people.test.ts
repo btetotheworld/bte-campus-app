@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const {
   getSessionPerson,
+  getBTESession,
   getSessionAccess,
   loadPlatformAccess,
   getUser,
@@ -29,6 +30,7 @@ const {
 
   return {
     getSessionPerson: vi.fn(),
+    getBTESession: vi.fn(),
     getSessionAccess: vi.fn(),
     loadPlatformAccess: vi.fn(),
     getUser: vi.fn(),
@@ -43,6 +45,10 @@ const {
 
 vi.mock("@/lib/auth/session", () => ({
   getSessionPerson,
+}));
+
+vi.mock("@/lib/auth/bte-session", () => ({
+  getBTESession,
 }));
 
 vi.mock("@/lib/auth/permissions", () => ({
@@ -94,6 +100,7 @@ const validProfile = {
 
 beforeEach(() => {
   getSessionPerson.mockReset();
+  getBTESession.mockReset();
   getSessionAccess.mockReset();
   loadPlatformAccess.mockReset();
   getUser.mockReset();
@@ -308,16 +315,11 @@ describe("updateOwnProfile", () => {
     });
 
     expect(result.ok).toBe(false);
-    expect(getUser).not.toHaveBeenCalled();
+    expect(getBTESession).not.toHaveBeenCalled();
   });
 
   it("requires a signed-in user", async () => {
-    getUser.mockResolvedValue({
-      data: {
-        user: null,
-      },
-      error: null,
-    });
+    getBTESession.mockResolvedValue(null);
 
     const result = await updateOwnProfile(validProfile);
 
@@ -328,14 +330,7 @@ describe("updateOwnProfile", () => {
   });
 
   it("updates the current person's row with only editable fields", async () => {
-    getUser.mockResolvedValue({
-      data: {
-        user: {
-          id: "auth-user-id",
-        },
-      },
-      error: null,
-    });
+    getBTESession.mockResolvedValue({ bteSub: "bte-sub-1" });
 
     maybeSingle.mockResolvedValue({
       data: {
@@ -364,14 +359,7 @@ describe("updateOwnProfile", () => {
   });
 
   it("returns an error when the profile update fails", async () => {
-    getUser.mockResolvedValue({
-      data: {
-        user: {
-          id: "auth-user-id",
-        },
-      },
-      error: null,
-    });
+    getBTESession.mockResolvedValue({ bteSub: "bte-sub-1" });
 
     maybeSingle.mockResolvedValue({
       data: {

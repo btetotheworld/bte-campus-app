@@ -69,7 +69,7 @@ export async function requestPasswordReset(
     const supabase = await createClient();
     const origin = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${origin}/auth/callback?next=/sign-in`,
+      redirectTo: `${origin}/auth/recovery?next=/sign-in`,
     });
     if (error) {
       return {

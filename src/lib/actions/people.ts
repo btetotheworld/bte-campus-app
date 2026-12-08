@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getBTESession } from "@/lib/auth/bte-session";
 import { getSessionAccess, loadPlatformAccess } from "@/lib/auth/permissions";
 import { getSessionPerson } from "@/lib/auth/session";
 import { runAction } from "@/lib/actions/run-action";
@@ -241,24 +242,20 @@ export async function updateOwnProfile(
   input: unknown
 ): Promise<ActionResult<{ saved: true }>> {
   return runAction(updatePersonSchema, input, async (profile) => {
-    const supabase = await createClient();
-
-    const {
-      data: { user },
-      error: userError,
-    } = await supabase.auth.getUser();
-
-    if (userError || !user) {
+    const session = await getBTESession();
+    if (!session) {
       return {
         ok: false,
         error: "You must be signed in to update your profile.",
       };
     }
 
+    const supabase = await createClient();
+
     const { data: person, error: personError } = await supabase
       .from("people")
       .select("id, status")
-      .eq("auth_user_id", user.id)
+      .eq("auth_user_id", session.bteSub)
       .maybeSingle();
 
     if (personError) {

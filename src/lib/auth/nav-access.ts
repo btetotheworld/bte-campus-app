@@ -52,6 +52,12 @@ export const PLATFORM_NAV: readonly NavItem[] = [
     operation: "read",
   },
   {
+    href: "/campus/build-log",
+    label: "Build log",
+    module: "build_logs",
+    operation: "create",
+  },
+  {
     href: "/campus/submissions",
     label: "Submissions",
     module: "submissions",
