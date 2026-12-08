@@ -1,11 +1,15 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { BteLogo } from "@/components/bte/logo";
 import { PlatformNav } from "@/app/(platform)/platform-nav";
-import { signOut } from "@/lib/actions/auth";
+import { SignOutButton } from "@/app/(platform)/sign-out-button";
 import { PATHNAME_HEADER, signInHref } from "@/lib/auth/sign-in-path";
+import {
+  APP_SESSION_COOKIE,
+  readApplicationSession,
+} from "@/lib/auth/session-service";
 import { visibleNavItems } from "@/lib/auth/nav-access";
 import { getSessionAccess } from "@/lib/auth/permissions";
 import { getSessionPerson } from "@/lib/auth/session";
@@ -18,7 +22,13 @@ export default async function PlatformLayout({
   const person = await getSessionPerson();
   if (!person) {
     const headerStore = await headers();
-    redirect(signInHref(headerStore.get(PATHNAME_HEADER) ?? "/"));
+    const cookieStore = await cookies();
+    const bteSession = await readApplicationSession(
+      cookieStore.get(APP_SESSION_COOKIE)?.value
+    );
+    // A BTE ID sign-in with no person record behind it is a different problem
+    const reason = bteSession ? "&reason=unlinked" : "";
+    redirect(`${signInHref(headerStore.get(PATHNAME_HEADER) ?? "/")}${reason}`);
   }
 
   const items = visibleNavItems(await getSessionAccess(person.id));
@@ -30,16 +40,9 @@ export default async function PlatformLayout({
           <BteLogo variant="navy" />
         </Link>
         <PlatformNav items={items} />
-        <div className="mt-auto flex flex-col items-start gap-2 text-sm text-ink-muted">
+        <div className="mt-auto flex flex-col items-start gap-3 text-sm text-ink-muted">
           <p>{person.full_name}</p>
-          <form action={signOut}>
-            <button type="submit" className="text-navy underline">
-              Sign out
-            </button>
-          </form>
-          <Link href="/styleguide" className="text-navy underline">
-            Styleguide
-          </Link>
+          <SignOutButton />
         </div>
       </aside>
       {/* Desktop: the sidebar stays put and only this pane scrolls. */}

@@ -1,14 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-vi.mock("@supabase/ssr", () => ({ createServerClient: vi.fn() }));
-
-import { isPublicPath } from "./middleware";
+import { isPublicPath } from "@/lib/auth/gate";
 
 describe("isPublicPath", () => {
   it.each([
     "/sign-in",
-    "/forgot-password",
     "/auth/callback",
+    "/auth/start",
+    "/auth/recovery",
+    "/auth/sign-out",
+    "/auth/backchannel-logout",
     "/styleguide",
     "/team",
     "/team/55555555-5555-5555-5555-500000000001",
