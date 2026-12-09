@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/bte/page-header";
 import { EmptyState } from "@/components/bte/empty-state";
 import { DataTable } from "@/components/bte/data-table";
 import { StatusBadge } from "@/components/bte/status-badge";
+import { buttonVariants } from "@/components/ui/button";
 import { personStatusLabels } from "./record-data";
 
 export const metadata = { title: "Person records" };
@@ -68,6 +69,23 @@ export default async function PersonRecordsPage() {
               key: "kind",
               header: "Kind",
               cell: (row) => (row.kind === "team" ? "Team" : "Community"),
+            },
+            {
+              key: "details",
+              header: "Record",
+              cell: (row) => (
+                <Link
+                  href={`/people/records/${row.id}`}
+                  aria-label={`View ${row.full_name}'s full details`}
+                  className={buttonVariants({
+                    variant: "ghost",
+                    size: "touch",
+                    className: "-ml-3 text-navy focus-visible:outline-solid",
+                  })}
+                >
+                  View details
+                </Link>
+              ),
             },
           ]}
         />

@@ -19,6 +19,7 @@ describe("visibleNavItems", () => {
       "Applications",
       "Meetings",
       "Members",
+      "Build log",
       "Submissions",
       "Health",
     ]);
@@ -64,16 +65,17 @@ describe("visibleNavItems", () => {
     ).toEqual(["Home", "Meetings", "Members"]);
   });
 
-  it("shows meetings and submissions for a chapter member", () => {
+  it("shows meetings, build log and submissions for a chapter member", () => {
     expect(
       labels({
         isFounder: false,
         permissions: [
           { module: "meetings", operation: "read" },
+          { module: "build_logs", operation: "create" },
           { module: "submissions", operation: "read" },
         ],
       })
-    ).toEqual(["Home", "Meetings", "Submissions"]);
+    ).toEqual(["Home", "Meetings", "Build log", "Submissions"]);
   });
 });
 
@@ -82,6 +84,16 @@ describe("canOpenPath", () => {
 
   it("allows Home for every signed-in person", () => {
     expect(canOpenPath("/", applicant)).toBe(true);
+  });
+
+  it("opens the build log only to people who can post one", () => {
+    const member: SessionAccess = {
+      isFounder: false,
+      permissions: [{ module: "build_logs", operation: "create" }],
+    };
+    expect(canOpenPath("/campus/build-log", member)).toBe(true);
+    expect(canOpenPath("/campus/members", member)).toBe(false);
+    expect(canOpenPath("/campus/build-log", applicant)).toBe(false);
   });
 
   it("rejects a gated path the person cannot read", () => {

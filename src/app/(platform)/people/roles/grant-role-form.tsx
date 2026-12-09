@@ -7,7 +7,7 @@ import { GRANTABLE_PLATFORM_ROLES } from "@/lib/schemas/platform-roles";
 import { FormField } from "@/components/bte/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { SearchableSelect } from "@/app/(platform)/people/roles/searchable-select";
+import { SearchableSelect } from "@/components/bte/searchable-select";
 
 const ROLE_LABELS: Record<(typeof GRANTABLE_PLATFORM_ROLES)[number], string> = {
   people_manager: "People manager",
@@ -24,8 +24,12 @@ const ROLE_OPTIONS = GRANTABLE_PLATFORM_ROLES.map((role) => ({
 
 export function GrantRoleForm({
   people,
+  onCancel,
+  onGranted,
 }: {
   people: { id: string; full_name: string }[];
+  onCancel?: () => void;
+  onGranted?: () => void;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -49,14 +53,11 @@ export function GrantRoleForm({
     }
     setFormKey((key) => key + 1);
     router.refresh();
+    onGranted?.();
   }
 
   return (
-    <form
-      key={formKey}
-      onSubmit={onSubmit}
-      className="flex max-w-prose flex-col gap-6"
-    >
+    <form key={formKey} onSubmit={onSubmit} className="flex flex-col gap-6">
       {error ? (
         <Alert variant="destructive">
           <AlertTitle>The role was not granted</AlertTitle>
@@ -95,9 +96,28 @@ export function GrantRoleForm({
         />
       </FormField>
 
-      <Button type="submit" loading={pending}>
-        Grant role
-      </Button>
+      <div className="flex flex-wrap justify-end gap-3">
+        {onCancel ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="touch"
+            className="focus-visible:outline-solid"
+            disabled={pending}
+            onClick={onCancel}
+          >
+            Cancel
+          </Button>
+        ) : null}
+        <Button
+          type="submit"
+          size="touch"
+          className="focus-visible:outline-solid"
+          loading={pending}
+        >
+          {pending ? "Granting role" : "Grant role"}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SignInForm } from "@/app/(auth)/sign-in/sign-in-form";
+import { SignInPanel } from "@/app/(auth)/sign-in/sign-in-panel";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -20,9 +20,9 @@ export default async function SignInPage({
     <>
       <h1 className="mb-2 text-h1">Sign in</h1>
       <p className="mb-8 text-body text-ink-secondary">
-        Use the email on your person record.
+        Use your BTE ID to sign in. BTE ID emails you a code.
       </p>
-      <SignInForm nextPath={nextPath} reason={params.reason} />
+      <SignInPanel nextPath={nextPath} reason={params.reason} />
     </>
   );
 }
