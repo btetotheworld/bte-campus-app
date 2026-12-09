@@ -1,5 +1,5 @@
 // AUTO-GENERATED. Do not hand-edit.
-// Generated 2026-09-05T13:25:03.932Z by scripts/generate-db-types.mjs
+// Generated 2026-11-29T03:27:15.638Z by scripts/generate-db-types.mjs
 // Regenerate with: pnpm run db:types
 
 export type Json =
@@ -503,6 +503,7 @@ export type Database = {
           parent_id: string | null;
           created_at: string;
           archived_at: string | null;
+          published_at: string | null;
         };
         Insert: {
           id?: string;
@@ -511,6 +512,7 @@ export type Database = {
           parent_id?: string | null;
           created_at?: string;
           archived_at?: string | null;
+          published_at?: string | null;
         };
         Update: {
           id?: string;
@@ -519,6 +521,7 @@ export type Database = {
           parent_id?: string | null;
           created_at?: string;
           archived_at?: string | null;
+          published_at?: string | null;
         };
         Relationships: [];
       };
@@ -988,6 +991,11 @@ export type Database = {
           created_at: string;
           verified_at: string | null;
           kind: person_kind;
+          pending_since: string | null;
+          public_profile_at: string | null;
+          bio: string | null;
+          photo_url: string | null;
+          social_links: string[];
         };
         Insert: {
           id?: string;
@@ -1001,6 +1009,11 @@ export type Database = {
           created_at?: string;
           verified_at?: string | null;
           kind?: person_kind;
+          pending_since?: string | null;
+          public_profile_at?: string | null;
+          bio?: string | null;
+          photo_url?: string | null;
+          social_links?: string[];
         };
         Update: {
           id?: string;
@@ -1014,6 +1027,11 @@ export type Database = {
           created_at?: string;
           verified_at?: string | null;
           kind?: person_kind;
+          pending_since?: string | null;
+          public_profile_at?: string | null;
+          bio?: string | null;
+          photo_url?: string | null;
+          social_links?: string[];
         };
         Relationships: [];
       };
@@ -1235,7 +1253,20 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      auto_verify_people: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      auto_verify_status: {
+        Args: Record<string, never>;
+        Returns: Json;
+      };
+      verify_person_by_admin: {
+        Args: { p_person_id: string };
+        Returns: undefined;
+      };
+    };
     Enums: {
       application_status:
         | "draft"

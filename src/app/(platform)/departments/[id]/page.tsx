@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ModuleGate } from "@/app/(platform)/module-gate";
 import { loadPlatformAccess } from "@/lib/auth/permissions";
@@ -79,6 +80,28 @@ export default async function DepartmentPage({
             : []),
         ]}
       />
+      {canAccess(access, "people", "read") ? (
+        <section
+          aria-labelledby="department-members"
+          className="mt-12 flex flex-col items-start gap-2 border-t border-border pt-8"
+        >
+          <h2 id="department-members" className="text-h2">
+            Members
+          </h2>
+          <p className="max-w-prose text-body text-ink-secondary">
+            See who holds a role here
+            {canAccess(access, "people", "update") && !data.archived_at
+              ? ", add people, or end a membership."
+              : "."}
+          </p>
+          <Link
+            href={`/departments/${data.id}/members`}
+            className="inline-flex min-h-(--control-height-touch) items-center text-navy underline focus-visible:outline-solid"
+          >
+            View members
+          </Link>
+        </section>
+      ) : null}
     </>
   );
 }
