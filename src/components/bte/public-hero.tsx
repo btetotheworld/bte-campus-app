@@ -28,15 +28,19 @@ export function PublicHero({
         tall && "mb-24 lg:min-h-screen"
       )}
     >
-      <Image
-        src={photo.src}
-        width={1800}
-        height={1200}
-        alt={photo.alt}
-        priority
-        sizes="100vw"
-        className="aspect-4/3 w-full object-cover lg:absolute lg:aspect-auto lg:size-full"
-      />
+      {/* A subtle navy tint: navy behind the photo, the photo slightly
+          see-through, so the overlay needs no extra colour token. */}
+      <div className="bg-navy lg:absolute lg:size-full">
+        <Image
+          src={photo.src}
+          width={1800}
+          height={1200}
+          alt={photo.alt}
+          priority
+          sizes="100vw"
+          className="aspect-4/3 w-full object-cover opacity-75 lg:aspect-auto lg:size-full"
+        />
+      </div>
       <div className="relative mx-auto grid w-full max-w-content grid-cols-1 gap-6 px-4 pt-6 md:px-6 lg:grid-cols-12 lg:items-end lg:px-8 lg:pt-24 lg:pb-12">
         <div
           className={cn(
