@@ -33,6 +33,7 @@ describe("isPublicPath", () => {
     "/team/55555555-5555-5555-5555-500000000001",
     "/profiles/11111111-1111-1111-1111-100000000001",
     "/join",
+    "/apply",
   ])("lets visitors open %s", (pathname) => {
     expect(isPublicPath(pathname)).toBe(true);
   });
@@ -49,6 +50,8 @@ describe("isPublicPath", () => {
     "/teams",
     "/joint",
     "/campus/chapters",
+    "/apply/application",
+    "/applying",
   ])("keeps %s behind sign-in", (pathname) => {
     expect(isPublicPath(pathname)).toBe(false);
   });

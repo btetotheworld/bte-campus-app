@@ -35,6 +35,8 @@
     "db:test:chapter-writes": "node scripts/db-test.mjs db/tests/0008_chapter_writes.test.sql --strict",
     "predb:test:public-chapters": "node scripts/guard-local.mjs",
     "db:test:public-chapters": "node scripts/db-test.mjs db/tests/0010_public_campus_chapters.test.sql --strict",
+    "predb:test:campus-application": "node scripts/guard-local.mjs",
+    "db:test:campus-application": "node scripts/db-test.mjs db/tests/0011_campus_application_start.test.sql --strict",
     "db:types": "node scripts/generate-db-types.mjs",
     "db:new": "pnpm exec supabase --workdir db migration new",
     "db:diff": "pnpm exec supabase --workdir db db diff --local",

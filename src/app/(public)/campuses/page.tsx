@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { DataTable } from "@/components/bte/data-table";
 import { EmptyState } from "@/components/bte/empty-state";
 import { Doodle } from "@/components/bte/doodle";
@@ -61,6 +62,18 @@ export default async function CampusFinderPage({
                 ? "No campus has an active BTE Campus chapter yet."
                 : `No active chapter matches "${query}". If your campus is not listed, it does not have a chapter yet.`
             }
+            action={
+              <Link
+                href={
+                  query
+                    ? `/apply?campus=${encodeURIComponent(query)}`
+                    : "/apply"
+                }
+                className="text-navy underline focus-visible:outline-solid"
+              >
+                Apply to start a chapter
+              </Link>
+            }
           />
         }
         columns={[
@@ -72,6 +85,18 @@ export default async function CampusFinderPage({
           },
         ]}
       />
+
+      {matches.length ? (
+        <p className="mt-8 max-w-prose text-body text-ink">
+          Campus not listed?{" "}
+          <Link
+            href="/apply"
+            className="text-navy underline focus-visible:outline-solid"
+          >
+            Apply to start a chapter
+          </Link>
+        </p>
+      ) : null}
     </>
   );
 }

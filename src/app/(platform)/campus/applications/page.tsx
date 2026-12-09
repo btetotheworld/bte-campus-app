@@ -32,7 +32,7 @@ export default async function ApplicationsPage() {
     supabase
       .from("applications")
       .select(
-        "id, cohort_id, institution_id, lead_person_id, assistant_person_id, status, submitted_at, conditional_deadline"
+        "id, cohort_id, institution_id, campus_name, lead_person_id, assistant_person_id, assistant_name, status, submitted_at, conditional_deadline"
       )
       .neq("status", "draft")
       .order("submitted_at", { ascending: false }),
@@ -88,8 +88,16 @@ export default async function ApplicationsPage() {
       lead: personOf.get(app.lead_person_id) ?? "Not visible to you",
       assistant: app.assistant_person_id
         ? `with ${personOf.get(app.assistant_person_id) ?? "an assistant"}`
-        : "No assistant named",
-      institution: institutionOf.get(app.institution_id) ?? "Not recorded",
+        : app.assistant_name
+          ? `with ${app.assistant_name}, not yet on the platform`
+          : "No assistant named",
+      // A campus typed by the applicant stays unconfirmed until the
+      // coordinator links it to an institution.
+      institution: app.institution_id
+        ? (institutionOf.get(app.institution_id) ?? "Not recorded")
+        : app.campus_name
+          ? `${app.campus_name} (unconfirmed)`
+          : "Not recorded",
       status: app.status,
       submitted: app.submitted_at
         ? formatWatDateTime(app.submitted_at)

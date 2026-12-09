@@ -98,6 +98,10 @@ applyIfMissing(
   "select to_regprocedure('public.has_public_chapter(uuid)')",
   "db/migrations/0010_public_campus_chapters.sql"
 );
+applyIfMissing(
+  "select to_regprocedure('public.start_campus_application(text,text,text,text,uuid)')",
+  "db/migrations/0011_campus_application_start.sql"
+);
 
 // Every migration must be listed above. Without this check a new migration
 // is silently skipped and the local database drifts from the schema.

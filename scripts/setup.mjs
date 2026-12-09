@@ -231,6 +231,11 @@ for (const [file, script, label] of [
     "db:test:public-chapters",
     "Public campus finder",
   ],
+  [
+    "0011_campus_application_start",
+    "db:test:campus-application",
+    "Campus application",
+  ],
 ]) {
   if (!existsSync(`db/tests/${file}.test.sql`)) continue;
   const result = run(`pnpm run ${script}`, { quiet: true });

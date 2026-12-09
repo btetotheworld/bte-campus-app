@@ -34,6 +34,9 @@ export function isPublicPath(pathname: string): boolean {
   if (isAuthRoute) return true;
   // The public home page. Exact match: every other path stays behind sign-in
   if (pathname === "/") return true;
+  // The lead application's landing page. Exact match: the draft under it
+  // needs a BTE ID session, because starting one is a create action
+  if (pathname === "/apply") return true;
   return pathname === "/styleguide" || pathname.startsWith("/styleguide/");
 }
 

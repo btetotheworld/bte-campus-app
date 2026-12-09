@@ -1,5 +1,5 @@
 // AUTO-GENERATED. Do not hand-edit.
-// Generated 2026-12-08T23:29:59.199Z by scripts/generate-db-types.mjs
+// Generated 2026-12-09T00:00:41.401Z by scripts/generate-db-types.mjs
 // Regenerate with: pnpm run db:types
 
 export type Json =
@@ -118,7 +118,7 @@ export type Database = {
         Row: {
           id: string;
           cohort_id: string;
-          institution_id: string;
+          institution_id: string | null;
           lead_person_id: string;
           assistant_person_id: string | null;
           track_record: string | null;
@@ -131,11 +131,17 @@ export type Database = {
           submitted_at: string | null;
           conditional_deadline: string | null;
           created_at: string;
+          campus_name: string | null;
+          campus_city: string | null;
+          assistant_name: string | null;
+          assistant_email: string | null;
+          lead_graduation_year: number | null;
+          assistant_graduation_year: number | null;
         };
         Insert: {
           id?: string;
           cohort_id: string;
-          institution_id: string;
+          institution_id?: string | null;
           lead_person_id: string;
           assistant_person_id?: string | null;
           track_record?: string | null;
@@ -148,11 +154,17 @@ export type Database = {
           submitted_at?: string | null;
           conditional_deadline?: string | null;
           created_at?: string;
+          campus_name?: string | null;
+          campus_city?: string | null;
+          assistant_name?: string | null;
+          assistant_email?: string | null;
+          lead_graduation_year?: number | null;
+          assistant_graduation_year?: number | null;
         };
         Update: {
           id?: string;
           cohort_id?: string;
-          institution_id?: string;
+          institution_id?: string | null;
           lead_person_id?: string;
           assistant_person_id?: string | null;
           track_record?: string | null;
@@ -165,6 +177,12 @@ export type Database = {
           submitted_at?: string | null;
           conditional_deadline?: string | null;
           created_at?: string;
+          campus_name?: string | null;
+          campus_city?: string | null;
+          assistant_name?: string | null;
+          assistant_email?: string | null;
+          lead_graduation_year?: number | null;
+          assistant_graduation_year?: number | null;
         };
         Relationships: [];
       };
@@ -1282,6 +1300,14 @@ export type Database = {
         Args: { p_chapter_id: string };
         Returns: string;
       };
+      cohort_end_year: {
+        Args: { p_academic_year: string };
+        Returns: number;
+      };
+      cohort_is_open: {
+        Args: { p_cohort_id: string };
+        Returns: boolean;
+      };
       current_person_id: {
         Args: Record<string, never>;
         Returns: string;
@@ -1333,6 +1359,16 @@ export type Database = {
       platform_role_rank: {
         Args: { r: platform_role };
         Returns: number;
+      };
+      start_campus_application: {
+        Args: {
+          p_full_name: string;
+          p_email: string;
+          p_campus_name?: string;
+          p_campus_city?: string;
+          p_institution_id?: string;
+        };
+        Returns: string;
       };
       verify_person: {
         Args: { p_person_id: string };

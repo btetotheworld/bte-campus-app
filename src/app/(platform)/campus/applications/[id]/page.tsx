@@ -113,11 +113,13 @@ export default async function ApplicationPage({
         .select("name")
         .eq("id", app.cohort_id)
         .maybeSingle(),
-      supabase
-        .from("institutions")
-        .select("name")
-        .eq("id", app.institution_id)
-        .maybeSingle(),
+      app.institution_id
+        ? supabase
+            .from("institutions")
+            .select("name")
+            .eq("id", app.institution_id)
+            .maybeSingle()
+        : Promise.resolve({ data: null, error: null }),
       supabase
         .from("fellowship_scorecards")
         .select(
@@ -178,7 +180,7 @@ export default async function ApplicationPage({
   const lead = person(app.lead_person_id);
   const assistant = app.assistant_person_id
     ? person(app.assistant_person_id)
-    : null;
+    : app.assistant_name;
   const status = APPLICATION_STATUS[app.status];
   const clock =
     app.status === "conditional" && app.conditional_deadline
@@ -202,7 +204,11 @@ export default async function ApplicationPage({
     <>
       <PageHeader
         title={assistant ? `${lead} and ${assistant}` : lead}
-        description={[institution.data?.name, cohort.data?.name]
+        description={[
+          institution.data?.name ??
+            (app.campus_name ? `${app.campus_name} (unconfirmed)` : null),
+          cohort.data?.name,
+        ]
           .filter(Boolean)
           .join(", ")}
         crumbs={[{ href: "/campus/applications", label: "Applications" }]}
