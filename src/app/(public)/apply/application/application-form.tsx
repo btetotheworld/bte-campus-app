@@ -3,6 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { saveCampusApplication } from "@/lib/actions/campus-applications";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { campusApplicationDraftSchema } from "@/lib/schemas/campus-application";
 import { FormField } from "@/components/bte/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -120,13 +125,33 @@ const SECTIONS: Array<{ id: string; title: string; fields: FieldSpec[] }> = [
 export function ApplicationForm({ draft }: { draft: ApplicationDraft }) {
   const router = useRouter();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [error, setError] = useState<{ title: string; text: string } | null>(
-    null
-  );
+  // Client-side problems the schema catches; the server's refusal (an
+  // eligibility rule, a closed window) comes from the mutation.
+  const [formError, setFormError] = useState<{
+    title: string;
+    text: string;
+  } | null>(null);
   const [saved, setSaved] = useState(false);
-  const [pending, setPending] = useState<"save" | "submit" | null>(null);
+  const [intent, setIntent] = useState<"save" | "submit">("save");
+  const save = useActionMutation(saveCampusApplication, {
+    invalidates: [queryKeys.campusApplications.all],
+    refresh: false,
+    onSuccess: (data) => {
+      // A submitted application re-renders as read only.
+      if (data.submitted) router.refresh();
+      else setSaved(true);
+    },
+  });
+  const pending = save.isPending ? intent : null;
+  const failTitle =
+    intent === "submit"
+      ? "Your application was not submitted"
+      : "Your draft was not saved";
+  const serverError = mutationErrorMessage(save.error);
+  const error =
+    formError ?? (serverError ? { title: failTitle, text: serverError } : null);
 
-  async function send(form: HTMLFormElement, submit: boolean) {
+  function send(form: HTMLFormElement, submit: boolean) {
     if (pending) return;
     const data = new FormData(form);
     const values = Object.fromEntries(
@@ -140,52 +165,33 @@ export function ApplicationForm({ draft }: { draft: ApplicationDraft }) {
       applicationId: draft.id,
       submit,
     });
-    const failTitle = submit
-      ? "Your application was not submitted"
-      : "Your draft was not saved";
+    setIntent(submit ? "submit" : "save");
+    setSaved(false);
     if (!parsed.success) {
       const next: Partial<Record<Field, string>> = {};
       for (const issue of parsed.error.issues) {
         next[issue.path[0] as Field] ??= issue.message;
       }
       setErrors(next);
-      setError({ title: failTitle, text: "Check the fields marked below." });
-      setSaved(false);
+      setFormError({
+        title: submit
+          ? "Your application was not submitted"
+          : "Your draft was not saved",
+        text: "Check the fields marked below.",
+      });
+      save.reset();
       return;
     }
 
     setErrors({});
-    setError(null);
-    setSaved(false);
-    setPending(submit ? "submit" : "save");
-    try {
-      const result = await saveCampusApplication(parsed.data);
-      if (!result.ok) {
-        setError({ title: failTitle, text: result.error });
-        return;
-      }
-      if (result.data.submitted) {
-        router.refresh();
-        return;
-      }
-      setSaved(true);
-    } catch {
-      setError({
-        title: failTitle,
-        text: "The request could not be completed. Refresh the page before trying again.",
-      });
-    } finally {
-      setPending(null);
-    }
+    setFormError(null);
+    save.mutate(parsed.data);
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    void send(
-      event.currentTarget,
-      submitter?.getAttribute("value") === "submit"
-    );
+    send(event.currentTarget, submitter?.getAttribute("value") === "submit");
   }
 
   return (

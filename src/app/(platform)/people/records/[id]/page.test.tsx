@@ -1,10 +1,14 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
+import { renderWithQuery } from "@/test/render-with-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ access: vi.fn(), record: vi.fn() }));
 vi.mock("@/lib/auth/permissions", () => ({ loadPlatformAccess: mocks.access }));
 vi.mock("../record-data", () => ({
   loadPersonRecord: mocks.record,
   personStatusLabels: { pending: "Pending" },
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 vi.mock("./verify-person-button", () => ({
   VerifyPersonButton: () => <button type="button">Verify person</button>,
@@ -30,7 +34,7 @@ describe("PersonRecordPage", () => {
   });
   afterEach(cleanup);
   it("lets read-only users view non-contact facts without a verify or edit action", async () => {
-    render(await PersonRecordPage({ params }));
+    renderWithQuery(await PersonRecordPage({ params }));
     expect(
       screen.getByRole("heading", { name: "Example Person" })
     ).toBeVisible();
@@ -50,12 +54,12 @@ describe("PersonRecordPage", () => {
   });
   it("blocks callers without read permission before loading the record", async () => {
     mocks.access.mockResolvedValue({ isFounder: false, permissions: [] });
-    render(await PersonRecordPage({ params }));
+    renderWithQuery(await PersonRecordPage({ params }));
     expect(mocks.record).not.toHaveBeenCalled();
   });
   it("shows verify as the primary action for pending records", async () => {
     mocks.access.mockResolvedValue({ isFounder: true, permissions: [] });
-    render(await PersonRecordPage({ params }));
+    renderWithQuery(await PersonRecordPage({ params }));
     expect(screen.getByRole("button", { name: "Verify person" })).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Edit person record" })
@@ -69,7 +73,7 @@ describe("PersonRecordPage", () => {
       status: "verified",
       contact: { email: "example@example.org", phone: null },
     });
-    render(await PersonRecordPage({ params }));
+    renderWithQuery(await PersonRecordPage({ params }));
     // Editing opens in a modal from a button, not a separate page.
     expect(
       screen.getByRole("button", { name: "Edit person record" })

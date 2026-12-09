@@ -3,6 +3,11 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { startCampusApplication } from "@/lib/actions/campus-applications";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { startCampusApplicationSchema } from "@/lib/schemas/campus-application";
 import { FormField } from "@/components/bte/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -18,10 +23,16 @@ export function StartApplicationForm({
 }) {
   const router = useRouter();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const start = useActionMutation(startCampusApplication, {
+    invalidates: [queryKeys.campusApplications.all],
+    refresh: false,
+    onSuccess: () => router.push("/apply/application"),
+  });
+  const error = mutationErrorMessage(start.error);
+  // Success keeps the button locked while the draft page loads.
+  const pending = start.isPending || start.isSuccess;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);
@@ -38,27 +49,12 @@ export function StartApplicationForm({
         next[issue.path[0] as Field] ??= issue.message;
       }
       setErrors(next);
-      setError(null);
+      start.reset();
       return;
     }
 
     setErrors({});
-    setError(null);
-    setPending(true);
-    try {
-      const result = await startCampusApplication(parsed.data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.push("/apply/application");
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the page before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    start.mutate(parsed.data);
   }
 
   const fields: Array<{

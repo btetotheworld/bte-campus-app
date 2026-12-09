@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { endMembership } from "@/lib/actions/memberships";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,29 +28,16 @@ export function EndMembershipButton({
   roleLabel: string;
   departmentName: string;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const end = useActionMutation(endMembership, {
+    invalidates: [queryKeys.memberships.all],
+    onSuccess: () => setOpen(false),
+  });
+  const error = mutationErrorMessage(end.error);
+  const pending = end.isPending;
 
-  async function onConfirm() {
-    setError(null);
-    setPending(true);
-    try {
-      const result = await endMembership({ membershipId });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      setOpen(false);
-      router.refresh();
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the page before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+  function onConfirm() {
+    end.mutate({ membershipId });
   }
 
   return (
@@ -58,7 +49,7 @@ export function EndMembershipButton({
         className="-ml-3 text-navy focus-visible:outline-solid"
         aria-label={`End ${personName}'s membership as ${roleLabel}`}
         onClick={() => {
-          setError(null);
+          end.reset();
           setOpen(true);
         }}
       >

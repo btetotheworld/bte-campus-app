@@ -2,6 +2,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import tailwind from "eslint-plugin-tailwindcss";
+import pluginQuery from "@tanstack/eslint-plugin-query";
 import noRawColor from "./eslint-rules/no-raw-color.mjs";
 import noStyleProp from "./eslint-rules/no-style-prop.mjs";
 
@@ -17,6 +18,8 @@ const bte = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  // TanStack Query is the only client data layer (AGENTS.md section 4).
+  ...pluginQuery.configs["flat/recommended"],
   {
     ...tailwind.configs.recommended,
     // Tailwind classes only ever appear in .tsx (JSX). Scoping to .tsx avoids

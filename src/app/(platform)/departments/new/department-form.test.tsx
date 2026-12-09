@@ -1,10 +1,5 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithQuery } from "@/test/render-with-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -25,7 +20,7 @@ describe("DepartmentForm", () => {
   afterEach(cleanup);
 
   it("focuses a blank name and shows an accessible field error", () => {
-    render(<DepartmentForm />);
+    renderWithQuery(<DepartmentForm />);
     fireEvent.click(screen.getByRole("button", { name: "Create department" }));
     const name = screen.getByRole("textbox", { name: "Department name" });
     expect(name).toHaveFocus();
@@ -36,7 +31,7 @@ describe("DepartmentForm", () => {
 
   it("keeps the entered name and restores controls after a transport failure", async () => {
     mocks.create.mockRejectedValue(new Error("offline"));
-    render(<DepartmentForm />);
+    renderWithQuery(<DepartmentForm />);
     fireEvent.change(screen.getByRole("textbox", { name: "Department name" }), {
       target: { value: "Example department" },
     });
@@ -57,7 +52,7 @@ describe("DepartmentForm", () => {
 
   it("opens the saved record only after a successful write", async () => {
     mocks.create.mockResolvedValue({ ok: true, data: { id: "example-id" } });
-    render(<DepartmentForm />);
+    renderWithQuery(<DepartmentForm />);
     fireEvent.change(screen.getByRole("textbox", { name: "Department name" }), {
       target: { value: "Example department" },
     });

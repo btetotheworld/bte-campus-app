@@ -16,6 +16,11 @@ import {
   approveJoinApplication,
   declineJoinApplication,
 } from "@/lib/actions/people";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import type { membership_role } from "@/lib/db/types";
 
 const roles: { value: membership_role; label: string }[] = [
@@ -40,41 +45,46 @@ export function ApplicationDecisionForm({
     departments.find((department) => department.id === departmentId)?.id ??
     departments[0]?.id ??
     "";
-  const [selectedDepartment, setSelectedDepartment] = useState(
-    initialDepartment
-  );
+  const [selectedDepartment, setSelectedDepartment] =
+    useState(initialDepartment);
   const [role, setRole] = useState<membership_role>("member");
-  const [pending, setPending] = useState<"approve" | "reject" | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const leave = () => {
+    router.push("/people/applications");
+    router.refresh();
+  };
+  const approveMutation = useActionMutation(approveJoinApplication, {
+    invalidates: [queryKeys.joinApplications.all, queryKeys.people.all],
+    refresh: false,
+    onSuccess: leave,
+  });
+  const rejectMutation = useActionMutation(declineJoinApplication, {
+    invalidates: [queryKeys.joinApplications.all],
+    refresh: false,
+    onSuccess: leave,
+  });
+  // Success keeps the buttons locked while the page navigates away.
+  const pending: "approve" | "reject" | null =
+    approveMutation.isPending || approveMutation.isSuccess
+      ? "approve"
+      : rejectMutation.isPending || rejectMutation.isSuccess
+        ? "reject"
+        : null;
+  const error = mutationErrorMessage(
+    approveMutation.error ?? rejectMutation.error
+  );
 
-  async function approve() {
-    setPending("approve");
-    setError(null);
-    const result = await approveJoinApplication({
+  function approve() {
+    rejectMutation.reset();
+    approveMutation.mutate({
       applicationId,
       departmentId: selectedDepartment,
       role,
     });
-    if (!result.ok) {
-      setError(result.error);
-      setPending(null);
-      return;
-    }
-    router.push("/people/applications");
-    router.refresh();
   }
 
-  async function reject() {
-    setPending("reject");
-    setError(null);
-    const result = await declineJoinApplication({ applicationId });
-    if (!result.ok) {
-      setError(result.error);
-      setPending(null);
-      return;
-    }
-    router.push("/people/applications");
-    router.refresh();
+  function reject() {
+    approveMutation.reset();
+    rejectMutation.mutate({ applicationId });
   }
 
   if (!departments.length) {

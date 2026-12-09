@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { fileMeetingReport } from "@/lib/actions/meeting-reports";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import {
   fileMeetingReportSchema,
   SHIFT_DELIVERY,
@@ -63,13 +67,19 @@ function FileReportForm({
   onCancel: () => void;
   onFiled: () => void;
 }) {
-  const router = useRouter();
   const [shift, setShift] = useState<string>("full");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const file = useActionMutation(fileMeetingReport, {
+    invalidates: [queryKeys.meetings.all],
+    onSuccess: () => onFiled(),
+  });
+  const error = mutationErrorMessage(
+    file.error,
+    "The request could not be completed. Refresh the meeting before trying again."
+  );
+  const pending = file.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);
@@ -103,23 +113,7 @@ function FileReportForm({
     }
 
     setErrors({});
-    setError(null);
-    setPending(true);
-    try {
-      const result = await fileMeetingReport(parsed.data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      onFiled();
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the meeting before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    file.mutate(parsed.data);
   }
 
   return (
