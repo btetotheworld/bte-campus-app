@@ -1,4 +1,9 @@
 \set ON_ERROR_STOP 0
+-- Several statements below are meant to fail. ON_ERROR_ROLLBACK undoes each
+-- failing statement on its own, so the run continues, and the whole run is
+-- rolled back at the end, so no fixture (such as "Unilag") is left behind.
+\set ON_ERROR_ROLLBACK on
+begin;
 
 -- fixtures
 insert into institutions (id,name) values ('11111111-1111-1111-1111-111111111111','Unilag');
@@ -51,3 +56,5 @@ insert into meeting_reports (meeting_id,filed_by,attendance_total,practitioner_b
 
 \echo '--- TEST 8: succession, assistant graduating same year as lead should FAIL'
 insert into succession_records (chapter_id,lead_graduation_year,assistant_graduation_year) values ('cccccccc-0000-0000-0000-000000000001',2027,2027);
+
+rollback;

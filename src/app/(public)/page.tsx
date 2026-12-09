@@ -78,7 +78,7 @@ function CampusSearch() {
           type="submit"
           className={cn(
             buttonVariants({ variant: "secondary", size: "touch" }),
-            "rounded-public border-white px-6 text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+            "rounded-public border-white px-6 text-body text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
           )}
         >
           Find your campus
@@ -199,10 +199,10 @@ export default async function PublicHomePage() {
         className="mb-24 grid grid-cols-1 items-center gap-12 lg:grid-cols-12"
       >
         <Image
-          src="/images/campus/demo-table.jpg"
+          src="/images/campus/round-table.jpg"
           width={1800}
           height={1200}
-          alt="Builders showing their product to visitors at a stand at BTE Lagos 2026"
+          alt="Attendees sitting in a round-table discussion on the floor at BTE Lagos 2026"
           sizes="(min-width: 1024px) 42vw, 100vw"
           className="aspect-4/5 w-full rounded-public object-cover lg:col-span-5"
         />
@@ -269,7 +269,7 @@ export default async function PublicHomePage() {
             href="/apply"
             className={cn(
               buttonVariants({ size: "touch" }),
-              "rounded-public px-6 focus-visible:outline-solid"
+              "rounded-public px-6 text-body focus-visible:outline-solid"
             )}
           >
             How to start a chapter

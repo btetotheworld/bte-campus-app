@@ -71,7 +71,7 @@ export default async function CampusFinderPage({
               type="submit"
               className={cn(
                 buttonVariants({ variant: "secondary", size: "touch" }),
-                "rounded-public border-white px-6 text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
+                "rounded-public border-white px-6 text-body text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember"
               )}
             >
               Search
@@ -127,7 +127,7 @@ export default async function CampusFinderPage({
           href={applyHref}
           className={cn(
             buttonVariants({ size: "touch" }),
-            "rounded-public px-6 focus-visible:outline-solid"
+            "rounded-public px-6 text-body focus-visible:outline-solid"
           )}
         >
           Apply to start a chapter

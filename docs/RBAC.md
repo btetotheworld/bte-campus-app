@@ -8,11 +8,11 @@ The access model for the BTE platform. Resolves issues 1 to 4 in `JOURNEYS.md` s
 
 The documents use "role" for three separate concepts. Most access-control failures come from conflating them, so they are separated here and never recombined.
 
-| Dimension      | Question                | Example                                         |
-| -------------- | ----------------------- | ----------------------------------------------- |
-| **Permission** | What may you act on?    | Read meeting reports. Confirm an approval gate. |
-| **Scope**      | Where does it apply?    | All chapters. One chapter. Your own record.     |
-| **Visibility** | Who can see your profile? | Verified members only, or anyone.             |
+| Dimension      | Question                  | Example                                         |
+| -------------- | ------------------------- | ----------------------------------------------- |
+| **Permission** | What may you act on?      | Read meeting reports. Confirm an approval gate. |
+| **Scope**      | Where does it apply?      | All chapters. One chapter. Your own record.     |
+| **Visibility** | Who can see your profile? | Verified members only, or anyone.               |
 
 A Program Coordinator and a Campus Lead may both hold "read meeting reports." They differ only in scope. A campus lead in their first week has full chapter permissions and no public visibility at all.
 
@@ -42,9 +42,9 @@ They do not. `pending → verified → hidden → inactive` describes **whether 
 Campus students need accounts to post build logs and submit work. They are not volunteers, appear on no team page, and hold no tenure badge. Rather than a second people model, add one column.
 
 | Kind        | Listed to verified members | Earns badges | Examples                                            |
-| ----------- | --------------------------- | ------------ | --------------------------------------------------- |
-| `team`      | Yes, once verified          | Yes          | Founder, leads, assistants, volunteers, coordinator |
-| `community` | No                          | No           | Campus students, external submitters                |
+| ----------- | -------------------------- | ------------ | --------------------------------------------------- |
+| `team`      | Yes, once verified         | Yes          | Founder, leads, assistants, volunteers, coordinator |
+| `community` | No                         | No           | Campus students, external submitters                |
 
 Campus **leads** are `team`. They are BTE volunteers who run a chapter. Campus **members** are `community`. One `people` table, one auth model, one column of difference.
 
@@ -62,7 +62,7 @@ The documents assume a person record is created after an application is approved
 - Approval is a separate act. It changes kind to `team`, assigns a membership, and starts the 90-day clock. That is the admin action the SOP needs to own, and the gap becomes "who approves", which is answerable, rather than "who creates a record", which nobody wanted to own.
 - A declined applicant becomes `inactive`. The record and history remain, which matters because declined applicants are explicitly encouraged to reapply.
 
-Applicants hold exactly one permission: read and write their own application, until it is submitted.
+Applicants hold exactly one permission: read and write their own application, until it is submitted. An applicant is always signed in with BTE ID; the `people` row is created when they start an application (`start_campus_application`, `apply_to_join`).
 
 ---
 
@@ -114,7 +114,7 @@ A role is a named set of module permissions. It is not a column on `people`.
 
 ### Non-roles
 
-`applicant`: no membership, own application only. `anon`: public pages, submit an application.
+`applicant`: no membership, own application only. `anon`: public pages only. Starting, saving or submitting any application needs a BTE ID sign-in (decided 2026-12-09: no application without sign-up).
 
 **A person's permissions are the union of their platform roles and every membership role they hold.** One person can be a volunteer in Media, a campus lead at Unilag, and a reviewer. That is normal and the model handles it without special cases.
 
@@ -143,13 +143,13 @@ Three scope rules that matter more than they look:
 
 ## 8. Sensitive cases
 
-| Case                   | Rule                                                                                                                                                                        |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Safety escalations     | `category = 'safety'` is readable by the founder and coordinator only. Not by other leads, not by an auditor without explicit grant.                                        |
-| Reviewer conflicts     | A reviewer who has declared a relationship is blocked from that submission at the policy level, not by convention. Nobody reviews work from their own chapter.              |
-| Minors                 | People under 18 cannot create or hold an account.                                                                                                                        |
-| Application scores     | Readable by `program_coordinator` and `founder` only. Never the applicant, never their partner.                                                                             |
-| Person contact details | Readable within own department, and globally only by `people_manager` and above. Not by every signed-in user.                                                               |
+| Case                   | Rule                                                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Safety escalations     | `category = 'safety'` is readable by the founder and coordinator only. Not by other leads, not by an auditor without explicit grant.                           |
+| Reviewer conflicts     | A reviewer who has declared a relationship is blocked from that submission at the policy level, not by convention. Nobody reviews work from their own chapter. |
+| Minors                 | People under 18 cannot create or hold an account.                                                                                                              |
+| Application scores     | Readable by `program_coordinator` and `founder` only. Never the applicant, never their partner.                                                                |
+| Person contact details | Readable within own department, and globally only by `people_manager` and above. Not by every signed-in user.                                                  |
 
 ---
 
@@ -227,10 +227,10 @@ Sessions end on `inactive`. Password reset is standard Supabase.
 
 ### Remaining open decisions
 
-| #   | Decision                                                                                                                                                                                                                                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4   | **Does the founder hold `auditor`?** Separating them means the founder cannot silently read safety records. Worth considering even in a small organisation.                                                                                 |
-| 5   | **Break-glass.** If the coordinator is unreachable and a chapter needs an urgent change, does the founder act directly, and is that logged differently?                                                                                     |
-| 6   | **Do team leads get any admin surface at all,** or is People entirely a `people_manager` function? People Logic proposes notifying leads of new pending volunteers, which implies at least a read view.                                     |
+| #   | Decision                                                                                                                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4   | **Does the founder hold `auditor`?** Separating them means the founder cannot silently read safety records. Worth considering even in a small organisation.                                             |
+| 5   | **Break-glass.** If the coordinator is unreachable and a chapter needs an urgent change, does the founder act directly, and is that logged differently?                                                 |
+| 6   | **Do team leads get any admin surface at all,** or is People entirely a `people_manager` function? People Logic proposes notifying leads of new pending volunteers, which implies at least a read view. |
 
 The remaining decisions can be made as their features are built.
