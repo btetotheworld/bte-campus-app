@@ -128,6 +128,8 @@ Do not guess at a business rule. The BTE Campus documents are specific about gat
 
 Do not pad an unfinished feature with placeholder data that looks real. Mark it clearly or leave it out.
 
+**Product and UX questions: research Google Developer Groups on Campus first.** Before asking how something on the public surface, the application, chapters, leads or members should work, find out how GDG on Campus (formerly Google Developer Student Clubs) handles it. Bring that finding with your recommendation. Borrow patterns only: never Google's name, branding, colours or drawings. Where a BTE document states the rule, the document wins over anything GDG does.
+
 ---
 
 ## 9. Reviewing your own output
