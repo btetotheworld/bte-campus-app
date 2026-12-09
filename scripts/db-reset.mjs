@@ -8,7 +8,7 @@
  * timestamp. The CLI can skip it. If `public.people` is missing after reset,
  * this script applies that file with psql before seeding.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +42,10 @@ if (!url) {
   process.exit(1);
 }
 
+const handled = new Set();
+
 function applyIfMissing(checkSql, file) {
+  handled.add(file);
   const present = capture(`psql "${url}" -tAc "${checkSql}"`);
   if (present && present !== "null" && present !== "f") return;
   if (!existsSync(file)) {
@@ -83,6 +86,39 @@ applyIfMissing(
   "select to_regprocedure('public.verify_person_by_admin(uuid)')",
   "db/migrations/0007_verify_person_admin.sql"
 );
+applyIfMissing(
+  "select exists (select 1 from pg_policies where schemaname = 'public' and policyname = 'institutions_insert')",
+  "db/migrations/0008_chapter_writes.sql"
+);
+applyIfMissing(
+  "select to_regprocedure('public.is_public_person(uuid)')",
+  "db/migrations/0009_public_foundation.sql"
+);
+applyIfMissing(
+  "select to_regprocedure('public.has_public_chapter(uuid)')",
+  "db/migrations/0010_public_campus_chapters.sql"
+);
+applyIfMissing(
+  "select to_regprocedure('public.start_campus_application(text,text,text,text,uuid)')",
+  "db/migrations/0011_campus_application_start.sql"
+);
+applyIfMissing(
+  "select 1 from pg_policies where tablename = 'cohorts' and policyname = 'cohorts_update'",
+  "db/migrations/0012_cohort_dates_admin.sql"
+);
+
+// Every migration must be listed above. Without this check a new migration
+// is silently skipped and the local database drifts from the schema.
+const unhandled = readdirSync("db/migrations")
+  .filter((name) => name.endsWith(".sql"))
+  .map((name) => `db/migrations/${name}`)
+  .filter((file) => !handled.has(file));
+if (unhandled.length > 0) {
+  console.error(
+    `These migrations are not applied by scripts/db-reset.mjs: ${unhandled.join(", ")}. Add an applyIfMissing call for each one.`
+  );
+  process.exit(1);
+}
 
 const seed = "db/seed.sql";
 if (!existsSync(seed)) {

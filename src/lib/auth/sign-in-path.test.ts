@@ -8,11 +8,11 @@ describe("signInHref", () => {
     );
   });
 
-  it("falls back to home when the path is missing", () => {
-    expect(signInHref("")).toBe("/sign-in?next=%2F");
+  it("falls back to the dashboard when the path is missing", () => {
+    expect(signInHref("")).toBe("/sign-in?next=%2Fdashboard");
   });
 
   it("rejects a protocol-relative path", () => {
-    expect(signInHref("//evil.example")).toBe("/sign-in?next=%2F");
+    expect(signInHref("//evil.example")).toBe("/sign-in?next=%2Fdashboard");
   });
 });

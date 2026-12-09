@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SignInPanel } from "@/app/(auth)/sign-in/sign-in-panel";
+import { DASHBOARD_PATH } from "@/lib/auth/sign-in-path";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -14,7 +15,7 @@ export default async function SignInPage({
   const nextPath =
     typeof params.next === "string" && params.next.startsWith("/")
       ? params.next
-      : "/";
+      : DASHBOARD_PATH;
 
   return (
     <>

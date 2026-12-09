@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { scoreApplication } from "@/lib/actions/application-scores";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import {
   RUBRIC,
   RUBRIC_MAX,
@@ -43,7 +47,6 @@ function ScoreForm({
   onCancel: () => void;
   onSaved: () => void;
 }) {
-  const router = useRouter();
   const [scores, setScores] = useState<Partial<Record<RubricKey, number>>>(
     () =>
       existing
@@ -51,37 +54,28 @@ function ScoreForm({
         : {}
   );
   const [decision, setDecision] = useState(existing?.decision ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const save = useActionMutation(scoreApplication, {
+    invalidates: [queryKeys.campusApplications.all],
+    onSuccess: () => onSaved(),
+  });
+  const error = mutationErrorMessage(
+    save.error,
+    "The request could not be completed. Refresh the application before trying again."
+  );
+  const pending = save.isPending;
   const total = weightedTotal(scores);
   const scored = RUBRIC.filter((d) => scores[d.key] !== undefined).length;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    setError(null);
-    setPending(true);
     const data = new FormData(event.currentTarget);
-    try {
-      const result = await scoreApplication({
-        applicationId,
-        ...scores,
-        red_flags: String(data.get("red_flags") ?? ""),
-        decision,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      onSaved();
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the application before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    save.mutate({
+      applicationId,
+      ...scores,
+      red_flags: String(data.get("red_flags") ?? ""),
+      decision,
+    });
   }
 
   return (

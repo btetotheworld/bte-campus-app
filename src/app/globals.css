@@ -85,9 +85,12 @@
   --radius-sm: 2px;
   --radius: 4px;
   --radius-full: 9999px;
+  /* Public surface only (D-006, approved 2026-12-09): photos and blocks on
+     the home page, finder and apply pages. Never in the signed-in app.      */
+  --radius-public: 8px;
 
   /* ---- Type --------------------------------------------------------------
-     Nine steps. Do not add a tenth.                                          */
+     Nine steps for the app, plus `hero` for the public surface (D-006). */
   --text-*: initial;
   --text-display: 40px;
   --text-display--line-height: 48px;
@@ -105,6 +108,11 @@
   --text-sm--line-height: 20px;
   --text-mono-sm: 12px;
   --text-mono-sm--line-height: 18px;
+  /* Public surface only (D-006, approved 2026-12-09): the home page hero
+     headline at large widths. Never in the signed-in app.                   */
+  --text-hero: 64px;
+  --text-hero--line-height: 68px;
+  --text-hero--letter-spacing: -0.02em;
 
   /* ---- Weight ------------------------------------------------------------
      Two only. 700 makes the interface shout.                                */

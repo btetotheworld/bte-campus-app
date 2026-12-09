@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { submitWork } from "@/lib/actions/submissions";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { submitWorkSchema } from "@/lib/schemas/submissions";
 import { FormDialog } from "@/components/bte/form-dialog";
 import { FormField } from "@/components/bte/form-field";
@@ -42,13 +46,24 @@ function SubmitWorkForm({
   onCancel: () => void;
   onSubmitted: () => void;
 }) {
-  const router = useRouter();
   const [chapterId, setChapterId] = useState(chapters[0]?.id ?? "");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  // Client-side problems the schema catches; the server's own refusal
+  // comes from the mutation.
+  const [formError, setFormError] = useState<string | null>(null);
+  const submit = useActionMutation(submitWork, {
+    invalidates: [queryKeys.submissions.all],
+    onSuccess: () => onSubmitted(),
+  });
+  const error =
+    formError ??
+    mutationErrorMessage(
+      submit.error,
+      "The request could not be completed. Refresh the page before trying again."
+    );
+  const pending = submit.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);
@@ -70,28 +85,14 @@ function SubmitWorkForm({
         else next[field as Field] ??= issue.message;
       }
       setErrors(next);
-      setError(other);
+      setFormError(other);
+      submit.reset();
       return;
     }
 
     setErrors({});
-    setError(null);
-    setPending(true);
-    try {
-      const result = await submitWork(parsed.data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      onSubmitted();
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the page before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    setFormError(null);
+    submit.mutate(parsed.data);
   }
 
   return (

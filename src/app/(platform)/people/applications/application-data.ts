@@ -72,7 +72,7 @@ export async function loadSubmittedApplications(): Promise<
       ...application,
       person,
       department: application.department_id
-        ? departmentsById.get(application.department_id) ?? null
+        ? (departmentsById.get(application.department_id) ?? null)
         : null,
     };
   });
@@ -96,14 +96,13 @@ export async function loadSubmittedApplication(
     .select("id, full_name, email")
     .eq("id", application.person_id)
     .maybeSingle();
-  const { data: department, error: departmentError } =
-    application.department_id
-      ? await supabase
-          .from("departments")
-          .select("id, name")
-          .eq("id", application.department_id)
-          .maybeSingle()
-      : { data: null, error: null };
+  const { data: department, error: departmentError } = application.department_id
+    ? await supabase
+        .from("departments")
+        .select("id, name")
+        .eq("id", application.department_id)
+        .maybeSingle()
+    : { data: null, error: null };
   if (personError || departmentError) {
     throw new Error("The join application details could not be loaded.");
   }

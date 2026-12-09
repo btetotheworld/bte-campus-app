@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { postBuildLog } from "@/lib/actions/build-logs";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { BUILD_LOG_KINDS, postBuildLogSchema } from "@/lib/schemas/build-logs";
 import { BUILD_LOG_KIND_LABELS } from "@/components/bte/build-log-list";
 import { FormDialog } from "@/components/bte/form-dialog";
@@ -39,14 +43,25 @@ function PostBuildLogForm({
   onCancel: () => void;
   onPosted: () => void;
 }) {
-  const router = useRouter();
   const [chapterId, setChapterId] = useState(chapters[0]?.id ?? "");
   const [kind, setKind] = useState<Kind>("shipped");
   const [bodyError, setBodyError] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  // Client-side problems the schema catches; the server's own refusal
+  // comes from the mutation.
+  const [formError, setFormError] = useState<string | null>(null);
+  const post = useActionMutation(postBuildLog, {
+    invalidates: [queryKeys.buildLogs.all],
+    onSuccess: () => onPosted(),
+  });
+  const error =
+    formError ??
+    mutationErrorMessage(
+      post.error,
+      "The request could not be completed. Refresh the page before trying again."
+    );
+  const pending = post.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
     const data = new FormData(event.currentTarget);
@@ -58,28 +73,16 @@ function PostBuildLogForm({
     if (!parsed.success) {
       const bodyIssue = parsed.error.issues.find((i) => i.path[0] === "body");
       setBodyError(bodyIssue?.message ?? null);
-      setError(bodyIssue ? null : (parsed.error.issues[0]?.message ?? null));
+      setFormError(
+        bodyIssue ? null : (parsed.error.issues[0]?.message ?? null)
+      );
+      post.reset();
       return;
     }
 
     setBodyError(null);
-    setError(null);
-    setPending(true);
-    try {
-      const result = await postBuildLog(parsed.data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      onPosted();
-    } catch {
-      setError(
-        "The request could not be completed. Refresh the page before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    setFormError(null);
+    post.mutate(parsed.data);
   }
 
   const prompt = PROMPTS[kind];

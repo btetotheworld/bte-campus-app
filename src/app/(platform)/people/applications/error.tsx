@@ -3,7 +3,11 @@
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
-export default function JoinApplicationsError({ reset }: { reset: () => void }) {
+export default function JoinApplicationsError({
+  reset,
+}: {
+  reset: () => void;
+}) {
   return (
     <div className="flex flex-col items-start gap-4">
       <Alert variant="destructive">

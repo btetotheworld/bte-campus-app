@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { assignMembership } from "@/lib/actions/memberships";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { MEMBERSHIP_ROLE_LABELS } from "@/lib/people/membership-roles";
 import type { AssignableMembershipRole } from "@/lib/schemas/memberships";
 import { FormField } from "@/components/bte/form-field";
@@ -30,36 +34,26 @@ export function AddMemberForm({
   onCancel: () => void;
   onAdded: () => void;
 }) {
-  const router = useRouter();
   const [role, setRole] = useState<string>("member");
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const assign = useActionMutation(assignMembership, {
+    invalidates: [queryKeys.memberships.all],
+    onSuccess: () => onAdded(),
+  });
+  const error = mutationErrorMessage(
+    assign.error,
+    "The request could not be completed. Check the member list before trying again."
+  );
+  const pending = assign.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
-    setError(null);
-    setPending(true);
     const data = new FormData(event.currentTarget);
-    try {
-      const result = await assignMembership({
-        departmentId,
-        personId: String(data.get("personId") ?? ""),
-        role,
-      });
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.refresh();
-      onAdded();
-    } catch {
-      setError(
-        "The request could not be completed. Check the member list before trying again."
-      );
-    } finally {
-      setPending(false);
-    }
+    assign.mutate({
+      departmentId,
+      personId: String(data.get("personId") ?? ""),
+      role,
+    });
   }
 
   return (

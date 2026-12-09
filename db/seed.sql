@@ -815,7 +815,9 @@ insert into cohorts (
   interviews_from, interviews_to, outcomes_at, chapters_cap, status
 ) values (
   '44444444-4444-4444-4444-400000000003', '2027 Cohort', '2026/2027',
-  '2026-08-01', '2026-09-15', '2026-09-22', '2026-10-03', '2026-10-10',
+  -- Local dev keeps applications open for testing: the window is relative
+  -- to the day you reset. Real dates are set in the admin (/campus/cohorts).
+  current_date - 30, current_date + 365, current_date + 372, current_date + 383, current_date + 390,
   5, 'planned'
 );
 

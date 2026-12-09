@@ -16,20 +16,37 @@ import {
 } from "@/components/ui/select";
 import { createDepartmentSchema } from "@/lib/schemas/departments";
 import { createDepartment } from "@/lib/actions/departments";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 
 export function DepartmentForm({ onCancel }: { onCancel?: () => void } = {}) {
   const router = useRouter();
   const nameRef = useRef<HTMLInputElement>(null);
   const [kind, setKind] = useState("team");
   const [nameError, setNameError] = useState<string>();
-  const [error, setError] = useState<string>();
-  const [pending, setPending] = useState(false);
-  const submitting = useRef(false);
+  const create = useActionMutation(createDepartment, {
+    invalidates: [queryKeys.departments.all],
+    // Navigate first, then refresh, so the new department page loads fresh.
+    refresh: false,
+    onSuccess: (data) => {
+      router.push(`/departments/${data.id}`);
+      router.refresh();
+    },
+  });
+  const error =
+    mutationErrorMessage(
+      create.error,
+      "The request could not be completed. Check the department list before trying again."
+    ) ?? undefined;
+  const pending = create.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
-    setError(undefined);
+    if (pending) return;
+    create.reset();
     setNameError(undefined);
     const parsed = createDepartmentSchema.safeParse({
       name: nameRef.current?.value ?? "",
@@ -40,24 +57,7 @@ export function DepartmentForm({ onCancel }: { onCancel?: () => void } = {}) {
       nameRef.current?.focus();
       return;
     }
-    submitting.current = true;
-    setPending(true);
-    try {
-      const result = await createDepartment(parsed.data);
-      if (!result.ok) {
-        setError(result.error);
-        return;
-      }
-      router.push(`/departments/${result.data.id}`);
-      router.refresh();
-    } catch {
-      setError(
-        "The request could not be completed. Check the department list before trying again."
-      );
-    } finally {
-      submitting.current = false;
-      setPending(false);
-    }
+    create.mutate(parsed.data);
   }
 
   return (

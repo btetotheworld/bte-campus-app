@@ -2,6 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { updateOwnProfile } from "@/lib/actions/people";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { FormField } from "@/components/bte/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,32 +21,27 @@ type ProfilePerson = {
 };
 
 export function ProfileForm({ person }: { person: ProfilePerson }) {
-  const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const save = useActionMutation(updateOwnProfile, {
+    invalidates: [queryKeys.people.all],
+    onSuccess: () => setMessage("Your profile was saved."),
+  });
+  const error = mutationErrorMessage(save.error);
+  const pending = save.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setPending(true);
     setMessage(null);
-    setError(null);
 
     const form = new FormData(event.currentTarget);
     const graduationYear = String(form.get("graduation_year") ?? "");
     const yearGroup = String(form.get("year_group") ?? "");
-    const result = await updateOwnProfile({
+    save.mutate({
       full_name: String(form.get("full_name") ?? ""),
       phone: String(form.get("phone") ?? "").trim() || null,
       graduation_year: graduationYear ? Number(graduationYear) : null,
       year_group: yearGroup ? Number(yearGroup) : null,
     });
-
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setMessage("Your profile was saved.");
   }
 
   return (

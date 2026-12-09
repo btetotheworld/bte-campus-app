@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { verifyPerson } from "@/lib/actions/people";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,22 +24,16 @@ export function VerifyPersonButton({
   personId: string;
   personName: string;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const verify = useActionMutation(verifyPerson, {
+    invalidates: [queryKeys.people.all],
+    onSuccess: () => setOpen(false),
+  });
+  const error = mutationErrorMessage(verify.error);
+  const pending = verify.isPending;
 
-  async function onConfirm() {
-    setError(null);
-    setPending(true);
-    const result = await verifyPerson({ personId });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setOpen(false);
-    router.refresh();
+  function onConfirm() {
+    verify.mutate({ personId });
   }
 
   return (

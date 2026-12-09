@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:00:00Z",
+  "title": "Design System: BTE Campus public surface",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "BTE Navy",
+        "canonical": "#2226B7"
+      },
+      "ember": {
+        "role": "secondary",
+        "displayName": "Ember",
+        "canonical": "#FE7C09"
+      },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#1A1A1A" }
+    },
+    "typographyMeta": {
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Home page headline on large screens only."
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles on public pages; home headline on phones."
+      }
+    },
+    "motion": [
+      {
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "State changes only. No decorative motion."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Hero panel",
+      "kind": "card",
+      "refersTo": "hero-panel",
+      "description": "Navy panel over the full-width event photo, carrying the title and the action.",
+      "html": "<div class=\"ds-hero-panel\"><h1>A path from student to builder, on your campus.</h1><p>Student chapters on Nigerian campuses, hosted by partner fellowships.</p></div>",
+      "css": ".ds-hero-panel { background: #2226B7; color: #fff; border-radius: 8px; padding: 40px; font-family: Archivo, sans-serif; } .ds-hero-panel h1 { font-size: 64px; line-height: 68px; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 24px; } .ds-hero-panel p { font-size: 16px; line-height: 26px; color: rgb(255 255 255 / 0.8); margin: 0; }"
+    },
+    {
+      "name": "Button on navy",
+      "kind": "button",
+      "refersTo": "button-on-navy",
+      "description": "The action inside a navy panel.",
+      "html": "<button class=\"ds-btn-on-navy\">Find your campus</button>",
+      "css": ".ds-btn-on-navy { background: #fff; color: #2226B7; border: 1px solid #fff; border-radius: 8px; height: 44px; padding: 0 24px; font: 600 15px/24px Archivo, sans-serif; } .ds-btn-on-navy:focus-visible { outline: 2px solid #FE7C09; outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy action on white or on an ember block.",
+      "html": "<button class=\"ds-btn-primary\">How to start a chapter</button>",
+      "css": ".ds-btn-primary { background: #2226B7; color: #fff; border: none; border-radius: 8px; height: 44px; padding: 0 24px; font: 600 15px/24px Archivo, sans-serif; } .ds-btn-primary:hover { background: color-mix(in oklab, #2226B7 92%, #1A1A1A); }"
+    },
+    {
+      "name": "Campus search",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "White field on navy with a white label above.",
+      "html": "<label class=\"ds-label\">Your campus or city<input class=\"ds-input\" type=\"search\"></label>",
+      "css": ".ds-label { display: flex; flex-direction: column; gap: 8px; color: #fff; background: #2226B7; padding: 16px; font: 400 15px/24px Archivo, sans-serif; } .ds-input { height: 44px; border-radius: 8px; border: 1px solid #fff; padding: 0 16px; font: 400 15px/24px Archivo, sans-serif; } .ds-input:focus-visible { outline: 2px solid #FE7C09; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ember block",
+      "kind": "custom",
+      "refersTo": "ember-block",
+      "description": "The one closing block per page, ink text on ember.",
+      "html": "<section class=\"ds-ember\"><h2>No chapter at your campus yet?</h2></section>",
+      "css": ".ds-ember { background: #FE7C09; color: #1A1A1A; border-radius: 8px; padding: 48px; font-family: Archivo, sans-serif; } .ds-ember h2 { font-size: 30px; line-height: 38px; font-weight: 600; margin: 0; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The campus list is the proof",
+    "overview": "A student on a phone should see real people at a BTE event, read one line about what a chapter is, and either find their campus or start one. The page leads with that action in working form: a campus search and the live list of campuses that have a chapter, set on solid navy panels over a full-width event photo.",
+    "keyCharacteristics": [
+      "Full-width BTE Lagos 2026 photo under a subtle navy tint, with navy panels over it.",
+      "White Archivo on navy for every hero; the headline at 64px on large screens.",
+      "The live campus list set large, as the page's proof.",
+      "Ember only as a whole block, with ink text.",
+      "Ruled lists and navy line doodles in place of card grids and icon tiles."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Ember appears as one block per page. If a screen already uses ember, nothing else on it uses a semantic colour for emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tint Rule",
+        "body": "Hero photos sit on navy at 75% opacity, so every photo reads as BTE without a new colour token.",
+        "section": "colors"
+      },
+      {
+        "name": "The Size Merge Rule",
+        "body": "cn() knows the custom text sizes, so text-body text-white keeps both. Add any new size token to src/lib/utils.ts, or the merge drops it silently.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do lead with the working action: the campus search, not a link to it.",
+      "Do use real BTE event photos, with their origin embedded in the file.",
+      "Do show real dates and real campuses from the database, never invented numbers."
+    ],
+    "donts": [
+      "Don't use a photo whose subject is another organisation's brand or stand.",
+      "Don't put a label above a heading; the heading carries its own weight.",
+      "Don't build sections from rows of equal cards.",
+      "Don't use ember as text, an icon or a border on white.",
+      "Don't add a token, radius or type size without a human's approval and an entry in D-006."
+    ]
+  }
+}

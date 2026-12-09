@@ -16,6 +16,7 @@ describe("visibleNavItems", () => {
       "People",
       "Departments",
       "Chapters",
+      "Cohorts",
       "Applications",
       "Meetings",
       "Members",
@@ -83,7 +84,7 @@ describe("canOpenPath", () => {
   const applicant: SessionAccess = { isFounder: false, permissions: [] };
 
   it("allows Home for every signed-in person", () => {
-    expect(canOpenPath("/", applicant)).toBe(true);
+    expect(canOpenPath("/dashboard", applicant)).toBe(true);
   });
 
   it("opens the build log only to people who can post one", () => {

@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import { setPersonExitStatus } from "@/lib/actions/person-status";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,25 +47,21 @@ export function ExitStatusControls({
   currentStatus: "pending" | "verified" | "hidden";
 }) {
   const [target, setTarget] = useState<ExitStatus | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const setStatus = useActionMutation(setPersonExitStatus, {
+    invalidates: [queryKeys.people.all],
+    onSuccess: () => setTarget(null),
+  });
+  const error = mutationErrorMessage(setStatus.error);
+  const pending = setStatus.isPending;
 
   function open(status: ExitStatus) {
-    setError(null);
+    setStatus.reset();
     setTarget(status);
   }
 
-  async function onConfirm() {
+  function onConfirm() {
     if (!target) return;
-    setError(null);
-    setPending(true);
-    const result = await setPersonExitStatus({ personId, status: target });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setTarget(null);
+    setStatus.mutate({ personId, status: target });
   }
 
   const copy = target ? COPY[target] : null;

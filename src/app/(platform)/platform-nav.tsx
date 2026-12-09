@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import type { NavItem } from "@/lib/auth/nav-access";
 
 function isCurrent(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 

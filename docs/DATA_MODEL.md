@@ -220,6 +220,8 @@ Enforce in the database. Not in a component.
 - Lead graduation year is at least one full academic year out
 - Assistant graduation year is at least two full academic years out
 
+Confirmed reading (2026-12-09), enforced at submit by migration 0011: for a cohort whose academic year ends in year E (`2026/2027` ends in 2027), the lead graduates in E or later and the assistant in E + 1 or later, in a different year from the lead.
+
 **Approval**
 
 - `campus_chapters.status` cannot become `active` unless all eight gates on `chapter_approvals` are true

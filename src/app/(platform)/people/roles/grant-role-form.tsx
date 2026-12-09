@@ -1,8 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { grantPlatformRole } from "@/lib/actions/platform-roles";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { GRANTABLE_PLATFORM_ROLES } from "@/lib/schemas/platform-roles";
 import { FormField } from "@/components/bte/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -31,29 +35,24 @@ export function GrantRoleForm({
   onCancel?: () => void;
   onGranted?: () => void;
 }) {
-  const router = useRouter();
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  const grant = useActionMutation(grantPlatformRole, {
+    invalidates: [queryKeys.platformRoles.all],
+    onSuccess: () => {
+      setFormKey((key) => key + 1);
+      onGranted?.();
+    },
+  });
+  const error = mutationErrorMessage(grant.error);
+  const pending = grant.isPending;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-    setPending(true);
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const result = await grantPlatformRole({
+    const data = new FormData(event.currentTarget);
+    grant.mutate({
       personId: String(data.get("personId") ?? ""),
       role: String(data.get("role") ?? ""),
     });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setFormKey((key) => key + 1);
-    router.refresh();
-    onGranted?.();
   }
 
   return (

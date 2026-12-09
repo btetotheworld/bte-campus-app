@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { BteLogo } from "@/components/bte/logo";
 import { PlatformNav } from "@/app/(platform)/platform-nav";
 import { SignOutButton } from "@/app/(platform)/sign-out-button";
-import { PATHNAME_HEADER, signInHref } from "@/lib/auth/sign-in-path";
+import {
+  DASHBOARD_PATH,
+  PATHNAME_HEADER,
+  signInHref,
+} from "@/lib/auth/sign-in-path";
 import {
   APP_SESSION_COOKIE,
   readApplicationSession,
@@ -36,7 +40,7 @@ export default async function PlatformLayout({
   return (
     <div className="flex min-h-screen flex-col md:h-screen md:flex-row md:overflow-hidden">
       <aside className="flex shrink-0 flex-col gap-8 border-b border-border bg-surface px-4 py-6 md:w-1/5 md:overflow-y-auto md:border-r md:border-b-0 md:py-8">
-        <Link href="/" className="inline-flex">
+        <Link href={DASHBOARD_PATH} className="inline-flex">
           <BteLogo variant="navy" />
         </Link>
         <PlatformNav items={items} />

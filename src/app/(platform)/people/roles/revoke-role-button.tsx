@@ -1,8 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { revokePlatformRole } from "@/lib/actions/platform-roles";
+import { queryKeys } from "@/lib/query/keys";
+import {
+  mutationErrorMessage,
+  useActionMutation,
+} from "@/lib/query/use-action-mutation";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,26 +30,20 @@ export function RevokeRoleButton({
   personName: string;
   roleLabel: string;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const revoke = useActionMutation(revokePlatformRole, {
+    invalidates: [queryKeys.platformRoles.all],
+    onSuccess: () => setOpen(false),
+  });
+  const error = mutationErrorMessage(revoke.error);
+  const pending = revoke.isPending;
 
   if (personId === actorPersonId) {
     return <p className="text-sm text-ink-muted">This is your access</p>;
   }
 
-  async function onConfirm() {
-    setError(null);
-    setPending(true);
-    const result = await revokePlatformRole({ assignmentId });
-    setPending(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
-    }
-    setOpen(false);
-    router.refresh();
+  function onConfirm() {
+    revoke.mutate({ assignmentId });
   }
 
   return (
@@ -54,7 +52,10 @@ export function RevokeRoleButton({
         type="button"
         variant="ghost"
         size="sm"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          revoke.reset();
+          setOpen(true);
+        }}
       >
         Revoke
       </Button>

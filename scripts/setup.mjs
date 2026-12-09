@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * scripts/setup.mjs   ->   pnpm setup
+ * scripts/setup.mjs   ->   pnpm run setup
  *
  * Takes a fresh clone to a working local environment, and verifies it rather
  * than assuming. Everything here is local. It never touches a remote project.
@@ -65,8 +65,11 @@ console.log(`\n${B}BTE Campus, local setup${O}`);
 head("Prerequisites");
 
 const node = process.versions.node.split(".").map(Number);
-if (node[0] < 20)
-  fail(`Node ${process.versions.node}`, "Node 20 or later required.");
+if (node[0] < 22)
+  fail(
+    `Node ${process.versions.node}`,
+    "Node 22 or later required. pnpm 11 does not run on older versions."
+  );
 ok(`Node ${process.versions.node}`);
 
 if (!capture("docker --version")) {
@@ -78,7 +81,7 @@ if (!capture("docker --version")) {
 if (!capture("docker info")) {
   fail(
     "Docker is installed but not running.",
-    "Start Docker Desktop, then run pnpm setup again."
+    "Start Docker Desktop, then run pnpm run setup again."
   );
 }
 ok("Docker running");
@@ -211,24 +214,34 @@ if (/ERROR/.test(inv)) {
   );
 }
 
-if (existsSync("db/tests/0002_rbac.test.sql")) {
-  const rbac = run("pnpm run db:test:rbac", { quiet: true });
-  if (rbac.status === 0) ok("RBAC guard tests passed");
-  else warn("RBAC guard tests failed. Do not push until they pass.");
-}
-
-if (existsSync("db/tests/0003_rls.test.sql")) {
-  const rls = run("pnpm run db:test:rls", { quiet: true });
-  if (rls.status === 0) ok("RLS policy tests passed");
-  else warn("RLS policy tests failed. Do not push until they pass.");
-} else {
+if (!existsSync("db/tests/0003_rls.test.sql")) {
   warn("No RLS tests found. RLS is not yet in place.");
 }
 
-if (existsSync("db/tests/0005_join_applications.test.sql")) {
-  const join = run("pnpm run db:test:join-applications", { quiet: true });
-  if (join.status === 0) ok("Join application RLS tests passed");
-  else warn("Join application RLS tests failed. Do not push until they pass.");
+for (const [file, script, label] of [
+  ["0002_rbac", "db:test:rbac", "RBAC guard"],
+  ["0003_rls", "db:test:rls", "RLS policy"],
+  ["0005_join_applications", "db:test:join-applications", "Join application"],
+  ["0006_auto_verify", "db:test:auto-verify", "Auto-verify"],
+  ["0007_verify_person_admin", "db:test:verify-person-admin", "Admin verify"],
+  ["0008_chapter_writes", "db:test:chapter-writes", "Chapter write"],
+  ["0009_public_foundation", "db:test:public-foundation", "Public profile"],
+  [
+    "0010_public_campus_chapters",
+    "db:test:public-chapters",
+    "Public campus finder",
+  ],
+  [
+    "0011_campus_application_start",
+    "db:test:campus-application",
+    "Campus application",
+  ],
+  ["0012_cohort_dates_admin", "db:test:cohort-dates", "Cohort dates"],
+]) {
+  if (!existsSync(`db/tests/${file}.test.sql`)) continue;
+  const result = run(`pnpm run ${script}`, { quiet: true });
+  if (result.status === 0) ok(`${label} tests passed`);
+  else warn(`${label} tests failed. Do not push until they pass.`);
 }
 
 // ---------------------------------------------------------------- 9

@@ -1,10 +1,5 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { renderWithQuery } from "@/test/render-with-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -35,7 +30,7 @@ describe("ApplicationDecisionForm", () => {
   afterEach(cleanup);
 
   it("uses the first active department when the requested department is archived", async () => {
-    render(
+    renderWithQuery(
       <ApplicationDecisionForm
         applicationId="application-id"
         departmentId="archived-department"
@@ -49,7 +44,9 @@ describe("ApplicationDecisionForm", () => {
     expect(
       screen.getByRole("combobox", { name: "Department" })
     ).toHaveTextContent("Active department");
-    fireEvent.click(screen.getByRole("button", { name: "Approve application" }));
+    fireEvent.click(
+      screen.getByRole("button", { name: "Approve application" })
+    );
 
     await waitFor(() => {
       expect(mocks.approve).toHaveBeenCalledWith({
@@ -61,7 +58,7 @@ describe("ApplicationDecisionForm", () => {
   });
 
   it("keeps the requested department selected when it is active", () => {
-    render(
+    renderWithQuery(
       <ApplicationDecisionForm
         applicationId="application-id"
         departmentId="another-department"

@@ -70,6 +70,13 @@ db/migrations/      one owner.
 
 **Mutations are server actions.** Every one validates its input with the Zod schema from `lib/schemas/`. No unvalidated writes.
 
+**TanStack Query is the only client data layer.** Decided 2026-12-09. No `useEffect` plus `fetch`, no hand-rolled `pending`/`error` state around an action, no other data library.
+
+- **Writes from a client component** call the server action through `useActionMutation` (`src/lib/query/use-action-mutation.ts`), never directly. It turns `{ ok: false }` into an `ActionError`, invalidates the keys you pass and refreshes the route. Show errors with `mutationErrorMessage(mutation.error, "<this form's fallback line>")`, use `mutation.isPending` for loading, and call `mutation.reset()` when a dialog reopens. Copy an existing call site, for example `src/app/(platform)/people/roles/revoke-role-button.tsx`.
+- **Reads stay in Server Components** by default. When a client component genuinely needs to read (live filtering, polling, data that changes while the page is open), define a `queryOptions` factory in `src/lib/queries/`, prefetch it on the server with `getQueryClient()` and pass it through `HydrationBoundary`, then read it with `useQuery` or `useSuspenseQuery`.
+- **Every query key comes from `src/lib/query/keys.ts`.** Add the key there first; never write a key array inline. Invalidate by the module's `all` key unless you need something narrower.
+- **Tests** render components that use either hook with `renderWithQuery` from `src/test/render-with-query.tsx`.
+
 **The database enforces access, not the UI.** Every table has row level security. Hiding a button is presentation, not security. If a rule matters, it is a policy.
 
 **Types come from the schema.** Run the type generator; import the generated types. Do not hand-write a type that describes a table.
@@ -127,6 +134,8 @@ Say so. State the two options and what you would pick.
 Do not guess at a business rule. The BTE Campus documents are specific about gates, eligibility, tenure, escalation and succession, and inventing a plausible-sounding variant is worse than asking. A wrong rule that looks right will survive review.
 
 Do not pad an unfinished feature with placeholder data that looks real. Mark it clearly or leave it out.
+
+**Product and UX questions: research Google Developer Groups on Campus first.** Before asking how something on the public surface, the application, chapters, leads or members should work, find out how GDG on Campus (formerly Google Developer Student Clubs) handles it. Bring that finding with your recommendation. Borrow patterns only: never Google's name, branding, colours or drawings. Where a BTE document states the rule, the document wins over anything GDG does.
 
 ---
 

@@ -25,7 +25,7 @@ This supersedes the sprint plan in `DELIVERY_PLAN.md` sections 4 and 5. That pla
 
 | Actor                        | Exists as                   | Notes                                                                           |
 | ---------------------------- | --------------------------- | ------------------------------------------------------------------------------- |
-| Visitor                      | Nobody                      | Unauthenticated. Browses, applies.                                              |
+| Visitor                      | Nobody                      | Unauthenticated. Browses. Applying needs a BTE ID sign-in.                      |
 | Applicant                    | Application record only     | **Not a person record yet.** This distinction matters and is easy to get wrong. |
 | Volunteer                    | Person + membership         | The base state for everyone inside BTE                                          |
 | Team Lead / Assistant        | Person + membership role    | Assigned to one department; a department may have several                       |
@@ -46,27 +46,27 @@ Source in brackets. `P` People, `C` Campus, `S` Showcase, `X` cross-cutting.
 
 ### People Management
 
-| #     | Journey                                                                                              | Source                                         |
-| ----- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `P1`  | Visitor browses departments and team, sees leads, assistants and volunteers                          | People Logic 1                                 |
-| `P2`  | Visitor views a public profile: photo, bio, socials, badges                                          | People Logic 2, 4                              |
-| `P3`  | Visitor applies through the general apply flow                                                       | People Logic 6                                 |
-| `P4`  | Visitor applies through a department page, department pre-filled and locked                          | People Logic 6                                 |
-| `P5`  | Admin reviews join applications and approves or rejects                                              | People Logic 6, 7                              |
-| `P6`  | Admin creates a person record from an approved application                                           | People Logic 6, **gap: owner undefined**       |
-| `P7`  | New person sits `pending`, not visible in member listings                                            | People Logic 3                                 |
-| `P8`  | Person auto-verifies after configurable duration, default 90 days, and becomes visible to authenticated, verified members | People Logic 3               |
-| `P9`  | Admin manually overrides to verify immediately                                                       | People Logic 3                                 |
-| `P10` | Person receives Called badge at 3 months, Filled at 1 year, Skilled at 2 years, with automatic email | People Logic 4                                 |
-| `P11` | Admin creates and orders departments: name, description, photo, display order                        | People Logic 1                                 |
-| `P12` | Admin assigns leads, assistants and volunteers to departments                                        | People Logic 1                                 |
-| `P13` | Admin sets a person to `hidden` or `inactive` on exit, record retained                               | People Logic 3                                 |
-| `P14` | Admin sees birthdays this month and sends a birthday email manually                                  | People Logic 5                                 |
-| `P15` | Person maintains their own profile                                                                   | implied by P2                                  |
-| `P16` | Admin sends templated communications to people or departments                                        | People Communications hub                      |
-| `P17` | Department lead is notified when a pending volunteer lands in their department                       | People Logic 8, **not built, proposed**        |
-| `P18` | Onboarding track across the 90-day pending period, 30-60-90 framework                                | Onboarding SOP, **not in platform**            |
-| `P19` | Mentor or buddy assignment                                                                           | Onboarding Programme Plan, **no field exists** |
+| #     | Journey                                                                                                                   | Source                                         |
+| ----- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `P1`  | Visitor browses departments and team, sees leads, assistants and volunteers                                               | People Logic 1                                 |
+| `P2`  | Visitor views a public profile: photo, bio, socials, badges                                                               | People Logic 2, 4                              |
+| `P3`  | Visitor applies through the general apply flow                                                                            | People Logic 6                                 |
+| `P4`  | Visitor applies through a department page, department pre-filled and locked                                               | People Logic 6                                 |
+| `P5`  | Admin reviews join applications and approves or rejects                                                                   | People Logic 6, 7                              |
+| `P6`  | Admin creates a person record from an approved application                                                                | People Logic 6, **gap: owner undefined**       |
+| `P7`  | New person sits `pending`, not visible in member listings                                                                 | People Logic 3                                 |
+| `P8`  | Person auto-verifies after configurable duration, default 90 days, and becomes visible to authenticated, verified members | People Logic 3                                 |
+| `P9`  | Admin manually overrides to verify immediately                                                                            | People Logic 3                                 |
+| `P10` | Person receives Called badge at 3 months, Filled at 1 year, Skilled at 2 years, with automatic email                      | People Logic 4                                 |
+| `P11` | Admin creates and orders departments: name, description, photo, display order                                             | People Logic 1                                 |
+| `P12` | Admin assigns leads, assistants and volunteers to departments                                                             | People Logic 1                                 |
+| `P13` | Admin sets a person to `hidden` or `inactive` on exit, record retained                                                    | People Logic 3                                 |
+| `P14` | Admin sees birthdays this month and sends a birthday email manually                                                       | People Logic 5                                 |
+| `P15` | Person maintains their own profile                                                                                        | implied by P2                                  |
+| `P16` | Admin sends templated communications to people or departments                                                             | People Communications hub                      |
+| `P17` | Department lead is notified when a pending volunteer lands in their department                                            | People Logic 8, **not built, proposed**        |
+| `P18` | Onboarding track across the 90-day pending period, 30-60-90 framework                                                     | Onboarding SOP, **not in platform**            |
+| `P19` | Mentor or buddy assignment                                                                                                | Onboarding Programme Plan, **no field exists** |
 
 ### BTE Campus
 
@@ -200,16 +200,16 @@ Things the documents specify inconsistently or not at all. Each needs a decision
 
 Issues 1 to 4 are resolved in `docs/RBAC.md`. Do not re-open them in a feature.
 
-| #   | Issue                                                                                                                                                                                                                       | Status                                                                     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1   | **Who creates a person record after an application is approved?** Named as an undefined gap in People Logic 8. Blocks `P6`.                                                                                                 | Resolved. The system creates the row at apply. See `RBAC.md` section 4.    |
-| 2   | **A campus lead is selected and must run a chapter immediately, but a new person is not listed for 90 days.** Two documents disagree. Does selection auto-verify, or does a lead run a chapter while unlisted?              | Resolved. Visibility is not permission. See `RBAC.md` section 2.           |
-| 3   | **Do campus students enter the People system at all?** They are community members, not volunteers, and hold no tenure badge. But they need a login to post build logs and submit work. Person record, or something lighter? | Resolved. One `people` table, `kind = community`. See `RBAC.md` section 3. |
-| 4   | **Applicants are not people.** Two application types exist, BTE join and campus lead, both from someone with no person record. One pre-person model or two?                                                                 | Resolved. Applicants are people from apply. See `RBAC.md` section 4.       |
+| #   | Issue                                                                                                                                                                                                                       | Status                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 1   | **Who creates a person record after an application is approved?** Named as an undefined gap in People Logic 8. Blocks `P6`.                                                                                                 | Resolved. The system creates the row at apply. See `RBAC.md` section 4.                               |
+| 2   | **A campus lead is selected and must run a chapter immediately, but a new person is not listed for 90 days.** Two documents disagree. Does selection auto-verify, or does a lead run a chapter while unlisted?              | Resolved. Visibility is not permission. See `RBAC.md` section 2.                                      |
+| 3   | **Do campus students enter the People system at all?** They are community members, not volunteers, and hold no tenure badge. But they need a login to post build logs and submit work. Person record, or something lighter? | Resolved. One `people` table, `kind = community`. See `RBAC.md` section 3.                            |
+| 4   | **Applicants are not people.** Two application types exist, BTE join and campus lead, both from someone with no person record. One pre-person model or two?                                                                 | Resolved. Applicants are people from apply. See `RBAC.md` section 4.                                  |
 | 5   | **Photo is required on every profile and profiles are public.** Consent for public visibility is not captured anywhere.                                                                                                     | Resolved. Profiles are member-visible by default and public only by opt-in. See `RBAC.md` section 13. |
 | 6   | **100-level students may be under 18.** Photos, dates of birth and public profiles for minors is a different legal question, and NDPR applies to all of it.                                                                 | Resolved. Accounts require the person to be at least 18. See `RBAC.md` section 13.                    |
-| 7   | **`P18` onboarding track and `P19` mentor assignment exist in SOPs with no platform support.** Build, or keep manual?                                                                                                       | Open.                                                                      |
-| 8   | **No audit trail is specified anywhere,** yet gate confirmations, status changes and outcome decisions all need one.                                                                                                        | Specified in `RBAC.md` section 11. Not yet built.                          |
+| 7   | **`P18` onboarding track and `P19` mentor assignment exist in SOPs with no platform support.** Build, or keep manual?                                                                                                       | Open.                                                                                                 |
+| 8   | **No audit trail is specified anywhere,** yet gate confirmations, status changes and outcome decisions all need one.                                                                                                        | Specified in `RBAC.md` section 11. Not yet built.                                                     |
 
 Items 5 and 6 are resolved in `RBAC.md` section 13.
 
