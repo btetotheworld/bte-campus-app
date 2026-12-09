@@ -16,6 +16,16 @@ This ref changes the design system in steps. Step 1 is built and uses only exist
 - **Public surface only.** Never in tables, forms, dialogs or the signed-in shell.
 - **Size.** 32, 48, 64 or 80px, from the spacing scale.
 
+## Step 2: public extension (approved and built, 2026-12-09)
+
+Approved in conversation on 2026-12-09: keep Archivo, navy and ember, and add a small set of public-only tokens. The signed-in app is unchanged.
+
+- **Tokens.** `--text-hero` (64 / 68, -0.02em) for the home page headline on large screens. `--radius-public` (8px) for photos, panels and buttons on public pages. Both live in `globals.css` with a comment saying public only.
+- **Full-width hero.** `PublicHero` in `src/components/bte/public-hero.tsx`: an event photo edge to edge, with a navy panel over it. Home, finder and apply all use it. The home page fills the screen and puts the live campus list in a second navy panel beside the search.
+- **Photos.** Real BTE Lagos 2026 photos from the BTE website's set, in `public/images/campus/`. No photo with another organisation's branding as its subject.
+- **Ember blocks.** A closing ember block with ink text on the home page and finder. Ember stays a fill; text on it is ink.
+- **No cards for steps.** "How a chapter works" is a ruled list beside a photo, not three equal cards.
+
 ## Layout of the public home page
 
 1. Hero: label, display title, one lead sentence, one primary button. A photo from a real BTE event on the right, with doodles at its corners.
@@ -29,12 +39,12 @@ Every sentence is sourced from the BTE document set or the BTE website's approve
 
 These change `DESIGN_SYSTEM.md`. Each one is a decision, so none of them is built.
 
-| #   | Change                                                                      | Why                                               | Cost                                                                                                  |
-| --- | --------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| 2   | Allow larger radius (8px) on public cards and photos only                   | Softer, more welcoming public pages               | Section 6 calls 4px a brand constraint. This would make it a constraint of the signed-in product only |
-| 3   | Add a light ember tint as a section background on public pages              | Colour per section, as student programme sites do | A new colour token. Must be measured for contrast before use                                          |
-| 4   | Photo-led chapter cards in the campus finder, once chapters have photos     | Recognisable campuses, not a plain table          | Needs a chapter photo field and upload (X3)                                                           |
-| 5   | A doodle illustration set drawn by a designer, replacing these placeholders | Consistent hand, more character                   | Design time                                                                                           |
+| #   | Change                                                                           | Why                                               | Cost                                                                                                  |
+| --- | -------------------------------------------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 2   | Built in step 2 above. Allow larger radius (8px) on public cards and photos only | Softer, more welcoming public pages               | Section 6 calls 4px a brand constraint. This would make it a constraint of the signed-in product only |
+| 3   | Add a light ember tint as a section background on public pages                   | Colour per section, as student programme sites do | A new colour token. Must be measured for contrast before use                                          |
+| 4   | Photo-led chapter cards in the campus finder, once chapters have photos          | Recognisable campuses, not a plain table          | Needs a chapter photo field and upload (X3)                                                           |
+| 5   | A doodle illustration set drawn by a designer, replacing these placeholders      | Consistent hand, more character                   | Design time                                                                                           |
 
 ## Not in scope
 

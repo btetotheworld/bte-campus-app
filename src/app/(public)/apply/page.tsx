@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { PublicHero } from "@/components/bte/public-hero";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { Doodle } from "@/components/bte/doodle";
-import { PageHeader } from "@/components/bte/page-header";
 import { getBTESession } from "@/lib/auth/bte-session";
 import { signInHref } from "@/lib/auth/sign-in-path";
 import { formatCalendarDate } from "@/lib/format/dates";
@@ -69,12 +69,36 @@ export default async function ApplyPage({
 
   return (
     <>
-      <PageHeader
-        title="Apply to start a chapter"
-        description="For a student who wants to lead BTE Campus at a campus that does not have a chapter yet."
-        crumbs={[{ href: "/", label: "BTE Campus" }]}
-        action={<Doodle name="plane" className="hidden size-16 md:block" />}
-      />
+      <PublicHero
+        labelledBy="apply-title"
+        photo={{
+          src: "/images/campus/main-hall.jpg",
+          alt: "Students and guests seated in the main hall at BTE Lagos 2026, facing the stage",
+        }}
+      >
+        <nav aria-label="Breadcrumb">
+          <Link
+            href="/"
+            className="text-body text-white underline underline-offset-4 focus-visible:outline-white focus-visible:outline-solid"
+          >
+            BTE Campus
+          </Link>
+        </nav>
+        <h1
+          id="apply-title"
+          className="text-display font-semibold text-balance text-white"
+        >
+          Apply to start a chapter
+        </h1>
+        <p className="max-w-prose text-body-lg text-white/80">
+          For a student who wants to lead BTE Campus at a campus that does not
+          have a chapter yet.
+        </p>
+        <Doodle
+          name="plane"
+          className="absolute right-8 bottom-8 hidden size-16 text-white md:block"
+        />
+      </PublicHero>
 
       <div className="flex flex-col gap-12">
         <p className="max-w-prose text-body text-ink">
