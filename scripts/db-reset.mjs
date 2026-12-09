@@ -102,6 +102,10 @@ applyIfMissing(
   "select to_regprocedure('public.start_campus_application(text,text,text,text,uuid)')",
   "db/migrations/0011_campus_application_start.sql"
 );
+applyIfMissing(
+  "select 1 from pg_policies where tablename = 'cohorts' and policyname = 'cohorts_update'",
+  "db/migrations/0012_cohort_dates_admin.sql"
+);
 
 // Every migration must be listed above. Without this check a new migration
 // is silently skipped and the local database drifts from the schema.

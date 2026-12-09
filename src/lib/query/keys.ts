@@ -25,6 +25,9 @@ export const queryKeys = {
   joinApplications: {
     all: ["join-applications"] as const,
   },
+  cohorts: {
+    all: ["cohorts"] as const,
+  },
   campusApplications: {
     all: ["campus-applications"] as const,
   },

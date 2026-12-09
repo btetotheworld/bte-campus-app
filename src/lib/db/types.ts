@@ -1,5 +1,5 @@
 // AUTO-GENERATED. Do not hand-edit.
-// Generated 2026-12-09T00:00:41.401Z by scripts/generate-db-types.mjs
+// Generated 2026-12-09T01:00:13.480Z by scripts/generate-db-types.mjs
 // Regenerate with: pnpm run db:types
 
 export type Json =

@@ -236,6 +236,7 @@ for (const [file, script, label] of [
     "db:test:campus-application",
     "Campus application",
   ],
+  ["0012_cohort_dates_admin", "db:test:cohort-dates", "Cohort dates"],
 ]) {
   if (!existsSync(`db/tests/${file}.test.sql`)) continue;
   const result = run(`pnpm run ${script}`, { quiet: true });

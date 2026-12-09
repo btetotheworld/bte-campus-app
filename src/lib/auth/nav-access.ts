@@ -34,6 +34,12 @@ export const PLATFORM_NAV: readonly NavItem[] = [
     operation: "read",
   },
   {
+    href: "/campus/cohorts",
+    label: "Cohorts",
+    module: "cohorts",
+    operation: "read",
+  },
+  {
     href: "/campus/applications",
     label: "Applications",
     module: "campus_applications",

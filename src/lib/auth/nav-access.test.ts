@@ -16,6 +16,7 @@ describe("visibleNavItems", () => {
       "People",
       "Departments",
       "Chapters",
+      "Cohorts",
       "Applications",
       "Meetings",
       "Members",
