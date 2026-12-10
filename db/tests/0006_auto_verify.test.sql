@@ -11,9 +11,23 @@ begin
 end;
 $$;
 
-delete from badges where person_id::text like 'aaaaaaaa-0000%';
-delete from audit_log where entity_id::text like 'aaaaaaaa-0000%';
-delete from people where id::text like 'aaaaaaaa-0000%';
+-- Clean up only this test's own fixtures. The seed uses the same
+-- aaaaaaaa-0000 prefix, so a prefix match would delete seed people.
+delete from badges where person_id in (
+  'aaaaaaaa-0000-0000-0000-000000000091',
+  'aaaaaaaa-0000-0000-0000-000000000092',
+  'aaaaaaaa-0000-0000-0000-000000000093'
+);
+delete from audit_log where entity_id in (
+  'aaaaaaaa-0000-0000-0000-000000000091',
+  'aaaaaaaa-0000-0000-0000-000000000092',
+  'aaaaaaaa-0000-0000-0000-000000000093'
+);
+delete from people where id in (
+  'aaaaaaaa-0000-0000-0000-000000000091',
+  'aaaaaaaa-0000-0000-0000-000000000092',
+  'aaaaaaaa-0000-0000-0000-000000000093'
+);
 
 insert into people (id, full_name, email, status, kind, pending_since) values
   (

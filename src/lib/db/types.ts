@@ -1,5 +1,5 @@
 // AUTO-GENERATED. Do not hand-edit.
-// Generated 2026-11-29T03:27:15.638Z by scripts/generate-db-types.mjs
+// Generated 2026-12-08T23:24:23.694Z by scripts/generate-db-types.mjs
 // Regenerate with: pnpm run db:types
 
 export type Json =
@@ -1254,6 +1254,18 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      apply_to_join: {
+        Args: {
+          p_full_name: string;
+          p_email: string;
+          p_department_id?: string;
+        };
+        Returns: string;
+      };
+      auto_verify_pending_duration: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
       auto_verify_people: {
         Args: Record<string, never>;
         Returns: Json;
@@ -1261,6 +1273,66 @@ export type Database = {
       auto_verify_status: {
         Args: Record<string, never>;
         Returns: Json;
+      };
+      can_assign_chapter_lead: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      chapter_department_id: {
+        Args: { p_chapter_id: string };
+        Returns: string;
+      };
+      current_person_id: {
+        Args: Record<string, never>;
+        Returns: string;
+      };
+      has_permission: {
+        Args: { p_module: string; p_operation: string };
+        Returns: boolean;
+      };
+      has_platform_role: {
+        Args: { r: platform_role };
+        Returns: boolean;
+      };
+      has_scoped: {
+        Args: { p_module: string; p_operation: string; p_dept_id: string };
+        Returns: boolean;
+      };
+      highest_platform_rank: {
+        Args: { pid: string };
+        Returns: number;
+      };
+      is_active: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      is_bootstrap_role: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      is_https_url_list: {
+        Args: { urls: string[] };
+        Returns: boolean;
+      };
+      is_member_of: {
+        Args: { p_chapter_id: string };
+        Returns: boolean;
+      };
+      is_public_department: {
+        Args: { p_department_id: string };
+        Returns: boolean;
+      };
+      is_public_person: {
+        Args: { p_person_id: string };
+        Returns: boolean;
+      };
+      platform_role_rank: {
+        Args: { r: platform_role };
+        Returns: number;
+      };
+      verify_person: {
+        Args: { p_person_id: string };
+        Returns: undefined;
       };
       verify_person_by_admin: {
         Args: { p_person_id: string };
